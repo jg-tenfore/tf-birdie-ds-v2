@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Quote, Section, StatusPill } from '../../../../stories/docs-kit/docs-kit';
+import { TopicCards } from '../TopicCards';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/By person/Jonathan" />
+
+<DocPage>
+
+<Banner
+  eyebrow="By person · Jonathan"
+  title="Jonathan: what wins a demo"
+  pills={<><Pill>Sales and demos</Pill><Pill tone="brand">6 asks</Pill><Pill tone="amber">PGA Show</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">All three</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink></>}
+>
+  Jonathan looked at it as a seller: <i>"It just looks so much more professional."</i> Jonathan’s feedback was about what clubs see in a demo — clean, consistent images, real tables instead of square boxes — and about having it ready for the PGA Show, on a MacBook and a PC as well as the Clover.
+</Banner>
+
+<Section title="What Jonathan said, and the solution for each">
+<DocTable
+  columns={['What Jonathan said', 'Solution', 'Where']}
+  widths={['38%', '42%', '20%']}
+  rows={[
+    [<><i>"What do you do if you have 3 nines on there?"</i></>, 'With three nines on a Clover Mini, the order overlays the sheet instead of squeezing it; on a large display there is room to push.', <><DocLink to="reviews-dec-15-3-the-order-beside-the-tee-sheet--how-much-sheet-is-left">Space table</DocLink></>],
+    [<>Pilot it with clubs that will push back: Montgomery, Sagamore, Kettle, Astor, maybe San Diego later.</>, 'Test the order-on-the-sheet pattern, and push versus overlay, with those clubs before settling it.', <StatusPill tone="next">Next</StatusPill>],
+    [<>Standardized images: clubs save blurry, oversized product images, and <i>"people are very visual."</i> A cleaner demo site improves the chances.</>, 'A clean demo club with consistent photos (the register mockups already use them), kept separate from the accounts that change for deals.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">Register photos</DocLink></>],
+    [<>50 demos in November; 48 said they’d sign with <i>"nice tables instead of square boxes."</i></>, 'Lead demos with the table chart, which is built.', <><DocLink to="v1-→-v2-migration-10-·-table-chart-tablet--the-floor-as-saved">Table chart</DocLink></>],
+    [<>Category buttons are <i>"twice the size they need to be based on the text"</i>; Drinks takes about a third of the screen. A gradient could keep the color for clubs that want it.</>, 'Pills sized to their text; the color kept as a dot. A tinted pill is the fallback if clubs miss the color.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>],
+    [<>The handheld colors look homemade next to everything else; at least a 50% gradient so it is less "kiddie".</>, 'White list with color dots; a softened tint is the fallback.', <><DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld A</DocLink></>],
+    [<>Is this a big job? And can it be at the PGA Show, on a MacBook, a PC and the Clover?</>, 'Mostly layout, not function (Jarrette: "Birdie’s going to work exactly the same"). For the show: compact rows on a mouse device, and check every flow with a mouse.', <><DocLink to="prototypes-tablet-tee-sheet-sheet-views--compact-rows">Compact rows</DocLink></>],
+  ]}
+/>
+</Section>
+
+<Section title="Original design and proposal" intro="Each topic Jonathan spoke to: the design as it is today, the proposal, and only Jonathan’s comments, marked positive, negative or asked for. All three people together are on Today vs proposal.">
+<TopicCards person="Jonathan" />
+</Section>
+
+<Section title="In their own words">
+<Quote cite="Jonathan">I love how all the images, all everything is formatted. I love the popouts… I think it’s just tremendous.</Quote>
+<Quote cite="Jonathan">Even a cleaner demo site. It just improves your chances.</Quote>
+</Section>
+
+</DocPage>

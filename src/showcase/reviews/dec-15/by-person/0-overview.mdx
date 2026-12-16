@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Quote, Section, StatusPill } from '../../../../stories/docs-kit/docs-kit';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/By person/Overview" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 15, 2026 · By person"
+  title="Who asked for what"
+  pills={<><Pill>Weston · presenting</Pill><Pill>Jarrette · most feedback</Pill><Pill>Jonathan · sales and demos</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-summary--overview">Back to the summary</DocLink></>}
+>
+  The same Dec 11 feedback as the summary, sorted by who said it. Each person’s page lists what they said and the proposal that answers it, with a link to the mockup. This page shows where the three agree, and where they pull in different directions.
+</Banner>
+
+<Section title="Where they stand, topic by topic" intro="Empty means they didn’t speak to it. The last column is the proposal that tries to satisfy everyone.">
+<DocTable
+  columns={['Topic', 'Weston', 'Jarrette', 'Jonathan', 'Proposal']}
+  widths={['15%', '20%', '22%', '20%', '23%']}
+  rows={[
+    ['Order on the tee sheet', 'Build the order there, never leave the sheet. Speed.', 'Fine, as long as it is gone while the clerk works the sheet.', 'Loves how clean it looks.', <>Off until something is on it (built); closes again once paid. <DocLink to="weston-edits-13-·-order-rail-tablet--empty-and-so-collapsible">Off today</DocLink></>],
+    ['Push or overlay', <>Push: <i>"I’d rather see what’s actually on the tee sheet."</i></>, <>Overlay: <i>"horizontal real estate is so important."</i> Then: <i>"you kind of need both."</i></>, 'Asks what happens with three nines.', <>Both, by the numbers: push where names fit, overlay where they would cut off. <DocLink to="reviews-dec-15-3-the-order-beside-the-tee-sheet--how-much-sheet-is-left">Space table</DocLink></>],
+    ['Compact view', 'Proposed it: about four hours on screen, better with a mouse.', '', '', <>Compact by default with a mouse, normal on touch. <DocLink to="prototypes-tablet-tee-sheet-sheet-views--compact-rows">Compact rows</DocLink></>],
+    ['Times on each column', 'Not needed on 18 holes; yes on multi-course.', 'Still unsolved; people may want it anyway.', '', <>Per course where it fits; a pinned time column where it doesn’t. <DocLink to="prototypes-tablet-tee-sheet-club-layouts--three-nines">Three nines</DocLink></>],
+    ['Tee sheet contrast', 'Agrees; it was a functionality pass.', 'Too much black, white and blue.', '', <>One strong color for the primary action; blocked times light gray. <DocLink to="reviews-dec-15-4-a-calmer-tee-sheet--calm">Calm</DocLink></>],
+    ['Pro Shop groups', 'Pills always on screen save clicks; worried about 40 groups.', 'Replace the color blocks with Quick Order pills; fit more items.', 'Tiles twice the size they need to be; a softer color if clubs want one.', <>White pills with a color dot, smaller white tiles, More for the overflow. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink> · <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--forty-groups">40 groups</DocLink></>],
+    ['Group pictures', 'Maybe clubs want them; test.', 'OK without; or the picture in the last quarter of the pill.', 'Standardize the images.', <>Optional per group. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--pills-ending-in-a-picture">C</DocLink></>],
+    ['Handheld colors', '', 'Get rid of the rainbow.', 'Play with them; a 50% gradient at least.', <>White list with color dots. <DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld A</DocLink></>],
+    ['Demos and the PGA Show', 'A separate, clean demo account.', 'Wants it in now.', '50 demos in November; tables win deals; MacBook, PC and Clover at the show.', <>A clean demo club, led by the table chart. <DocLink to="v1-→-v2-migration-10-·-table-chart-tablet--the-floor-as-saved">Table chart</DocLink></>],
+  ]}
+/>
+</Section>
+
+<Section title="The one real disagreement">
+<Callout tone="amber" title="Push or overlay the order">
+Weston wants to keep every group visible; Jarrette wants every pixel of sheet width. Neither is wrong, and it depends on the screen: with one 18-hole course there is room to push on every device; with two courses on an iPad, or three nines on a Clover Mini, pushing cuts names. The proposal is to let the width decide, and to test it with the clubs Jonathan named before settling it.
+</Callout>
+</Section>
+
+</DocPage>

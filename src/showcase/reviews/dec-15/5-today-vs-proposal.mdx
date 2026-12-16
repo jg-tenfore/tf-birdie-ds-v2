@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocLink, DocPage, Pill, Section } from '../../../stories/docs-kit/docs-kit';
+import { TopicCards } from './TopicCards';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/Today vs proposal" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 15, 2026"
+  title="Today vs proposal"
+  pills={<><Pill>13 topics</Pill><Pill tone="mint">Positive</Pill><Pill tone="plain">Negative</Pill><Pill tone="amber">Asked for</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-summary--overview">Summary</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">By person</DocLink></>}
+>
+  Every topic from the Dec 11 catchup: the original design on the left, the proposal on the right, and everything said about it — what Weston, Jarrette and Jonathan liked, didn’t like, and asked for. Click a picture to see it full size; <b>Open it</b> goes to the live screen or mockup. Where the answer is to keep what exists, the proposal says so.
+</Banner>
+
+<Section title="Topic by topic">
+<TopicCards />
+</Section>
+
+</DocPage>

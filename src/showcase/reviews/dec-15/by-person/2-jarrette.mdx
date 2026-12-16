@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Quote, Section, StatusPill } from '../../../../stories/docs-kit/docs-kit';
+import { TopicCards } from '../TopicCards';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/By person/Jarrette" />
+
+<DocPage>
+
+<Banner
+  eyebrow="By person · Jarrette"
+  title="Jarrette: room on the tee sheet, and Pro Shop like Quick Order"
+  pills={<><Pill>Most feedback</Pill><Pill tone="brand">9 asks</Pill><Pill tone="mint">"Let’s get it in"</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">All three</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink></>}
+>
+  Jarrette gave the most specific feedback, from eleven years of hearing what clubs ask for: more tee times, uncut names, less clutter. Jarrette loved the direction (<i>"1,000% better"</i>, <i>"I’m ready to put this in"</i>) and was precise about the Pro Shop: <i>"Make it look exactly like Quick Order."</i> Jarrette also pointed out it is a design change, not a functional one: <i>"Birdie’s going to work exactly the same."</i>
+</Banner>
+
+<Section title="What Jarrette said, and the solution for each">
+<DocTable
+  columns={['What Jarrette said', 'Solution', 'Where']}
+  widths={['38%', '42%', '20%']}
+  rows={[
+    [<>The order taking tee sheet space: <i>"we’re going to get complaints"</i>; clubs have asked for more tee times and uncut names for eleven years.</>, 'Let the screen decide: push the sheet only where every slot keeps room for a name; overlay where it would not. The table shows each device and course count.', <><DocLink to="reviews-dec-15-3-the-order-beside-the-tee-sheet--how-much-sheet-is-left">Space table</DocLink></>],
+    [<>Overlay it over the tee sheet <i>"instead of squeezing the entire tee sheet over to the right."</i></>, 'Overlay on two courses on an iPad and three nines on a Clover Mini, where pushing cuts names. On 18 holes there is room to push, which Weston prefers.', <><DocLink to="reviews-dec-15-3-the-order-beside-the-tee-sheet--how-much-sheet-is-left">Space table</DocLink></>],
+    [<>When the clerk is just working the sheet, the order <i>"is gone, it’s out of the way."</i> Dismissing it is an extra click.</>, 'Off until something is on it (built), and closing itself once the order is paid, so it never needs dismissing.', <><DocLink to="weston-edits-13-·-order-rail-tablet--empty-and-so-collapsible">Off today</DocLink></>],
+    [<>Loves the reservation panel sliding over from the right: zoomed in on one group, you don’t need the sheet.</>, 'Keep as built.', <StatusPill tone="done">Built</StatusPill>],
+    [<><i>"We still haven’t solved the problem of putting the times on each column"</i>, so nobody looks all the way left.</>, 'Repeat the time per course on multi-course sheets where slots stay wide enough; elsewhere, one time column pinned as the sheet scrolls sideways.', <><DocLink to="prototypes-tablet-tee-sheet-club-layouts--three-nines">Three nines</DocLink></>],
+    [<>Too much contrast: <i>"black, white, black, white, blue… it makes your eye compete."</i></>, 'One strong color for the one primary action; blocked times light hatched gray instead of black stripes; outlined secondary buttons; tonal booking chips.', <DocLink to="reviews-dec-15-4-a-calmer-tee-sheet--calm">Calm</DocLink>],
+    [<>Open the customer to edit them and see gift cards without a customer search.</>, 'Keep as built.', <><DocLink to="weston-edits-4-·-customer-profile-tablet--booker-record">Profile</DocLink></>],
+    [<><i>"Why isn’t Pro Shop like this?"</i> Replace the color-blocked groups with Quick Order’s white pills; fit 6, 12 or 18 items, not 8.</>, 'White pills always on screen; white item tiles seven a row, 21 on one screen.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink> · <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--plain-white-pills">B</DocLink></>],
+    [<>White tiles, no khaki footer: <i>"easy on the eyes."</i> Jarrette understands why groups have colors (recognize Golf Balls as red without reading) but they are too distracting.</>, 'The color survives only as a small dot on the pill; tiles are white.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>],
+    [<>Groups without images are fine to save space; or the picture in the last quarter of the pill, full height, optional.</>, 'Exactly that, as an option per group.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--pills-ending-in-a-picture">C</DocLink></>],
+    [<>On the handheld: get rid of all the rainbow.</>, 'Categories as a white list with color dots, or the tablet pills over the items.', <><DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld A</DocLink> · <DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--pills-over-the-items">B</DocLink></>],
+    [<>Test it with clients.</>, 'Pilot with the clubs Jonathan named before settling push or overlay.', <StatusPill tone="next">Next</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Original design and proposal" intro="Each topic Jarrette spoke to: the design as it is today, the proposal, and only Jarrette’s comments, marked positive, negative or asked for. All three people together are on Today vs proposal.">
+<TopicCards person="Jarrette" />
+</Section>
+
+<Section title="In their own words">
+<Quote cite="Jarrette">I think you go — all you got to do on this screen, Weston, is replace those color-blocked groups on the top. Make it look exactly like Quick Order. You’re gonna be able to fit a lot more.</Quote>
+<Quote cite="Jarrette">I love the slide-in from the right… but you’re right on the order. You kind of need both.</Quote>
+</Section>
+
+</DocPage>

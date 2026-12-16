@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Quote, Section, StatusPill } from '../../../../stories/docs-kit/docs-kit';
+import { TopicCards } from '../TopicCards';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/By person/Weston" />
+
+<DocPage>
+
+<Banner
+  eyebrow="By person · Weston"
+  title="Weston: speed without losing context"
+  pills={<><Pill>Presented the designs</Pill><Pill tone="brand">6 asks</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">All three</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink></>}
+>
+  Weston showed the work and mostly listened: <i>"I listen to everybody and get good ideas and then try to figure out what we need to do."</i> Weston’s own goal throughout was speed at the counter without losing your place on the tee sheet, and testing the new pattern with clubs before deciding.
+</Banner>
+
+<Section title="What Weston said, and the solution for each">
+<DocTable
+  columns={['What Weston said', 'Solution', 'Where']}
+  widths={['38%', '42%', '20%']}
+  rows={[
+    [<>Build the order on the tee sheet: add a player, pay, the next one, <i>"so you don’t lose context."</i></>, 'Keep the order beside the tee sheet. Add puts the player on the order, Pay goes straight to checkout, and the sheet stays where it was.', <><StatusPill tone="done">Built</StatusPill></>],
+    [<>Off by default: <i>"if there’s nothing in the cart, it’s just gone"</i>; it opens when something is added, and a button opens it by hand.</>, 'As built. Add: close it again on its own once the order is paid, so nobody has to dismiss it.', <><DocLink to="weston-edits-13-·-order-rail-tablet--empty-and-so-collapsible">Off today</DocLink></>],
+    [<>Push, don’t cover: <i>"I’d rather see what’s actually on the tee sheet."</i></>, 'Push wherever names still fit: every 18-hole sheet, and two courses on a Clover Mini or a large display. Overlay only where pushing would cut names.', <><DocLink to="reviews-dec-15-3-the-order-beside-the-tee-sheet--how-much-sheet-is-left">Space table</DocLink></>],
+    [<>A compact view: about four hours on screen; worse for touch, better with a mouse on the new platforms.</>, 'Compact rows exist in the tee sheet settings. Make them the default on a mouse device (MacBook, PC), normal rows on touch.', <><DocLink to="prototypes-tablet-tee-sheet-sheet-views--compact-rows">Compact rows</DocLink></>],
+    [<>Groups always on screen in the Pro Shop <i>"could reduce the amount of clicks because you’re not hitting back, back, back"</i>, but <i>"if you have 40 product groups, what does that do to us?"</i></>, 'White pills always on screen; past three lines, the rest go behind More, and a group picked from More takes its place so you always see which is open.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink> · <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--forty-groups">40 groups</DocLink></>],
+    [<>Maybe people want product group images; test it.</>, 'Group pictures optional per group, in the end of the pill.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--pills-ending-in-a-picture">C</DocLink></>],
+    [<>Open the customer profile from the tee sheet, change the email, see history.</>, 'Keep as built.', <><DocLink to="weston-edits-4-·-customer-profile-tablet--booker-record">Profile</DocLink></>],
+    [<>Times on both sides: not needed on an 18-hole course; yes on multi-course.</>, 'Repeat the time per course on multi-course sheets where it fits; a pinned time column where it doesn’t.', <><DocLink to="prototypes-tablet-tee-sheet-club-layouts--three-nines">Three nines</DocLink></>],
+    [<>Clean up the colors: <i>"I was looking for the functionality side of it."</i></>, 'Calmer tee sheet: one strong color for the primary action, blocked times light gray, outlined secondary buttons.', <><DocLink to="reviews-dec-15-4-a-calmer-tee-sheet--calm">Calm</DocLink></>],
+    [<>A separate demo account for sales, and test with clubs: <i>"maybe people hate it… then we’ll adjust."</i></>, 'A clean demo club; test the order-on-the-sheet pattern with the pilot clubs before settling push or overlay.', <StatusPill tone="next">Next</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Original design and proposal" intro="Each topic Weston spoke to: the design as it is today, the proposal, and only Weston’s comments, marked positive, negative or asked for. All three people together are on Today vs proposal.">
+<TopicCards person="Weston" />
+</Section>
+
+<Section title="In their own words">
+<Quote cite="Weston">I want to test it because it’s new. It’s totally new. It’s a totally different paradigm than what people are used to with all systems.</Quote>
+<Quote cite="Weston">Changing how things look or what people want, we’ll just be tinkering and it’ll be so easy now.</Quote>
+</Section>
+
+</DocPage>
