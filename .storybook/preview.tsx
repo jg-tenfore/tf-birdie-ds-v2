@@ -361,7 +361,7 @@ const preview: Preview = {
           'Reviews',
           [
             'Dec 15 – Feedback from the Dec 11 catchup',
-            ['Summary', '1. Pro Shop like Quick Order', '2. Handheld without the rainbow', '3. The order beside the tee sheet', '4. A calmer tee sheet', 'Today vs proposal', 'By person', ['Overview', 'Weston', 'Jarrette', 'Jonathan'], '*'],
+            ['Summary', '1. Pro Shop like Quick Order', '2. Handheld without the rainbow', '3. The order beside the tee sheet', '4. A calmer tee sheet', 'Today vs proposal', 'By person', ['Overview', 'Weston', 'Jarrette', 'Jonathan'], 'Justin’s proposal', ['Overview', 'A · Register pages', 'B · Club categories', 'C · Register profiles', 'D · Handheld terminal'], 'Tee sheet at a glance', ['Overview', 'A · Heat map rail', 'B · Busy by hour', 'C · Find an opening'], '*'],
             'Oct 2 – Proposal review',
             ['Summary', 'Built into the app', '1. Player rows v2', '8. League view v2', '*'],
             'Oct 1 – Proposals from the Sep 30 call',

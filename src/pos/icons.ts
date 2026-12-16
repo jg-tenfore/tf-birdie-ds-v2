@@ -1,4 +1,13 @@
 import type { SvgIconComponent } from '@mui/icons-material';
+// Reviews › Dec 15, Justin’s proposal: register layout setup.
+import Percent from '@mui/icons-material/Percent';
+import DashboardCustomize from '@mui/icons-material/DashboardCustomize';
+import TabletAndroid from '@mui/icons-material/TabletAndroid';
+import Smartphone from '@mui/icons-material/Smartphone';
+import ArrowUpward from '@mui/icons-material/ArrowUpward';
+import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import CheckBox from '@mui/icons-material/CheckBox';
+import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank';
 // V1 → V2, Wave 3: operations.
 import AccountBalance from '@mui/icons-material/AccountBalance';
 import CreditScore from '@mui/icons-material/CreditScore';
@@ -263,6 +272,14 @@ export const ICONS: Record<string, SvgIconComponent> = {
   card_giftcard: CardGiftcard,
   check: Check,
   check_circle: CheckCircle,
+  check_box: CheckBox,
+  check_box_outline_blank: CheckBoxOutlineBlank,
+  percent: Percent,
+  dashboard_customize: DashboardCustomize,
+  tablet: TabletAndroid,
+  smartphone: Smartphone,
+  arrow_upward: ArrowUpward,
+  arrow_downward: ArrowDownward,
   chevron_left: ChevronLeft,
   chevron_right: ChevronRight,
   circle: Circle,

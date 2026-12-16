@@ -1,0 +1,152 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Prose, Quote, Rule, Section, StatusPill } from '../../../../stories/docs-kit/docs-kit';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/Justin’s proposal/Overview" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 15, 2026 · Justin’s proposal"
+  title="Let each club set up its own register"
+  pills={<><Pill tone="brand">4 options</Pill><Pill>Clover Mini · 1280 × 800</Pill><Pill>Handheld · 402 × 797</Pill><Pill>Real catalog and photos</Pill><Pill tone="amber">R&D, for the pilot clubs</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-justins-proposal-a-register-pages--layout-setup">Try layout setup</DocLink><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--today">The register today</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">Justin’s take, by person</DocLink></>}
+>
+  Today every register shows the same twelve color blocks and the same items. The Dec 11 call asked for a calmer Pro Shop that fits more; the Dec 15 chat added Justin’s view that color helps staff find things by reflex, and that each register should show only what it sells. These four prototypes let a club set that up itself, on the counter and on the handheld. Every screen responds: tap, drag, add and remove.
+</Banner>
+
+<Section title="Where this comes from">
+<DocTable
+  columns={['Who', 'What they said', 'What this proposal takes from it']}
+  widths={['16%', '44%', '40%']}
+  rows={[
+    ['Jarrette (Dec 11)', <>Make Pro Shop look like Quick Order; fit 12 or 18 items, not 8.</>, 'White tiles, pills or a rail instead of color blocks, 15 to 20 items on a screen.'],
+    ['Jonathan (Dec 11)', 'Buttons twice the size they need to be; a softer color for clubs that want it.', 'Color is a club setting: a dot, a light tint, or off.'],
+    ['Justin (Dec 15)', <>Color helps staff go straight to an item without reading. The snack bar should see only its ten items, set up <i>“same like with the way we do a custom setup screen for… assigning tables.”</i></>, 'Pages per register (A), the club’s own categories and colors (B), and a profile per register (C).'],
+    ['Weston (Dec 15)', <><i>“Right now we do these as product categories. I don’t think we’d want to introduce another layer.”</i> Then: <i>“We’re exploring. Anything’s possible.”</i></>, 'Nothing changes for reports: every item keeps its product category. Pages and register categories only change what staff see.'],
+  ]}
+/>
+</Section>
+
+<Section title="The pattern we borrowed" intro="A common layout on retail registers, described as a pattern rather than copied.">
+<Prose>
+
+- **A rail of pages beside a fixed grid.** Each page is a set of slots the shop fills with its own items, and empty slots stay empty instead of reflowing, so everything is always in the same spot.
+- **A pencil on the open page turns the register into setup.** Every tile gets a ✕, every empty slot becomes a +, and a Done button ends it. No trip to a back office.
+- **Actions sit in the grid like items:** discounts, gift cards and an open item, wherever the shop wants them.
+- **A limit on pages** (seven), so a register can’t grow into a maze.
+
+</Prose>
+</Section>
+
+<Section title="Four options" intro="They build on each other: B is the smallest step, A adds pages per register, C decides which register shows which pages, and D carries those pages to the handheld.">
+
+<Rule
+  n={1}
+  eyebrow="Option A · Register pages"
+  title="Pages you set up on the register"
+  img="docs/reviews/dec-15/jp-a-setup.webp"
+  caption="Layout setup: ✕ removes, + adds, tap Visor then tap a slot to move it. The order stays on the left; the page list on the right names the page, colors it, and fills empty slots from a category."
+  links={[{ label: 'In use', to: 'reviews-dec-15-justins-proposal-a-register-pages--in-use' }, { label: 'Keypad', to: 'reviews-dec-15-justins-proposal-a-register-pages--keypad' }, { label: 'Open item', to: 'reviews-dec-15-justins-proposal-a-register-pages--open-item' }, { label: 'Layout setup', to: 'reviews-dec-15-justins-proposal-a-register-pages--layout-setup' }, { label: 'A new page', to: 'reviews-dec-15-justins-proposal-a-register-pages--new-page' }]}
+>
+  The register keeps today’s layout: the order rail stays open on the left, and the pages sit in a list on the right: Favorites, Check in, Golf shop, Snack bar. Each is a 5 × 4 grid with the counter’s everyday items, and All items keeps the whole catalog one tap away. **Keypad**, above All items, keys in a custom item: digits fill from the right (5, 5, 0 is $5.50), the name is optional, and *Reports under* keeps it in a real product category instead of an unexplained line in the day’s report. The **Open item** tile on a page opens the same keypad in a dialog, so a one-off charge doesn’t mean leaving the page. The pencil opens layout setup right on the register, and so does a long press on any empty slot, which opens the catalog for that slot straight away (a plain tap does nothing, so a stray touch mid-sale can’t change the page; the prototype uses a double-click for the long press). In setup, drag a tile with a mouse, or tap it and then tap where it goes on a touch screen. Up to seven pages, and the changes apply to that register only.
+</Rule>
+
+<Rule
+  n={2}
+  flip
+  eyebrow="Option B · Club categories"
+  title="The club defines its own categories and colors"
+  img="docs/reviews/dec-15/jp-b-dot.webp"
+  caption="“At the turn” mixes a hot dog, a sports drink and a beer. The preview is what every register gets."
+  links={[{ label: 'Dot', to: 'reviews-dec-15-justins-proposal-b-club-categories--color-as-a-dot' }, { label: 'Tint', to: 'reviews-dec-15-justins-proposal-b-club-categories--color-as-a-tint' }, { label: 'Off', to: 'reviews-dec-15-justins-proposal-b-club-categories--no-color' }]}
+>
+  One screen where the club names its register categories, picks a color from its palette, and chooses the items in order, grouped the way the counter sells rather than the way inventory counts. One switch decides how color shows on every register: a dot (Justin), a light tint (Jonathan), or off (Jarrette). The note on the screen says it plainly: reports don’t change.
+</Rule>
+
+<Rule
+  n={3}
+  eyebrow="Option C · Register profiles"
+  title="Each register shows only what it sells"
+  img="docs/reviews/dec-15/jp-c-snack.webp"
+  caption="The snack bar: one page, no colors, no All items. The page list goes away and the grid takes its space; the order stays on the left."
+  links={[{ label: 'Pro shop counter', to: 'reviews-dec-15-justins-proposal-c-register-profiles--pro-shop-counter' }, { label: 'Snack bar', to: 'reviews-dec-15-justins-proposal-c-register-profiles--snack-bar' }, { label: 'Beverage cart (handheld)', to: 'reviews-dec-15-justins-proposal-c-register-profiles--beverage-cart-handheld' }, { label: 'What the snack bar sees', to: 'reviews-dec-15-justins-proposal-c-register-profiles--snack-bar-register' }]}
+>
+  Set up once per register, like assigning tables: which pages it shows and in what order, club colors on or off, and whether staff can reach the whole catalog. Pages are built once and can go on any register, handhelds included (see D). Keypad is a switch too: the snack bar has it off. The preview is the real register, scaled down: tap it and it rings.
+</Rule>
+
+<Rule
+  n={4}
+  flip
+  eyebrow="Option D · Handheld terminal"
+  title="The same pages, in someone’s hand"
+  img="docs/reviews/dec-15/jp-d-handheld.webp"
+  caption="Pages, Keypad, and the current sale as a sheet. Built from the phone app’s own top bar, navigation bar and bottom sheet."
+  links={[{ label: 'Pages', to: 'reviews-dec-15-justins-proposal-d-handheld-terminal--pages' }, { label: 'Library', to: 'reviews-dec-15-justins-proposal-d-handheld-terminal--library' }, { label: 'Keypad', to: 'reviews-dec-15-justins-proposal-d-handheld-terminal--keypad' }, { label: 'Review sale', to: 'reviews-dec-15-justins-proposal-d-handheld-terminal--review-sale' }, { label: 'Beverage cart', to: 'reviews-dec-15-justins-proposal-d-handheld-terminal--beverage-cart' }]}
+>
+  Three ways to ring a sale across the top: **Pages**, **Library** and **Keypad**. Pages are the register’s own, in the same order and colors; a phone is three tiles wide, so each page is read row by row from the 5 × 4 grid and its empty slots close up. Pages are set up on the counter register or in the back office and the handheld follows, so there is no layout setup on the phone. Library searches everything or browses a category down to an item, and a tapped row says “Added” for a moment. **Review sale** opens the current sale; tap a line to change the quantity, and removing it takes two taps (Remove item, then Confirm remove), because a thumb on a moving cart slips. Charge hands over to today’s handheld checkout: tip, then the card reader.
+</Rule>
+
+</Section>
+
+<Section title="From the handheld walkthrough" intro="What the terminal walkthrough Justin shared does, step by step, and where D lands on each. Patterns only; nothing here copies another product.">
+<DocTable
+  columns={['In the walkthrough', 'In D', 'Status']}
+  widths={['36%', '46%', '18%']}
+  rows={[
+    ['Three tabs: keypad, library, favorites', 'Pages · Library · Keypad. Pages comes first, because a golf counter rings from its pages, not from a number.', <StatusPill tone="done">In D</StatusPill>],
+    ['Favorites you customize, with empty slots', 'The register’s own pages, several of them, set up once on the counter and followed by the handheld.', <StatusPill tone="done">In D</StatusPill>],
+    ['Search all items, or open the full item list', 'Library: search, or category → item. “Added” confirms the tap.', <StatusPill tone="done">In D</StatusPill>],
+    ['Keypad amount with a note', 'Keypad: amount, optional name, and the category it reports under.', <StatusPill tone="done">In D and A</StatusPill>],
+    ['Review sale → tap a line → Remove item → Confirm remove', 'The same two-step remove, in a bottom sheet with a quantity stepper.', <StatusPill tone="done">In D</StatusPill>],
+    ['An item with sizes (choose one, quantity, note)', 'Not in this proposal. Items with options keep today’s handheld flow.', <StatusPill tone="open">Later</StatusPill>],
+    ['Charge → customer confirms the order → pay', 'Charge hands over to today’s handheld checkout (tip, then the reader). A customer-facing confirm screen is a separate question.', <StatusPill tone="open">Later</StatusPill>],
+    ['Transactions, refunds by item with a reason', 'Out of scope for custom layouts. Worth its own review: refunds by item and a required reason.', <StatusPill tone="parked">Out of scope</StatusPill>],
+    ['Printer settings, sales reports', 'Out of scope. Reports don’t change in any option here.', <StatusPill tone="parked">Out of scope</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Side by side">
+<DocTable
+  columns={['', 'A · Register pages', 'B · Club categories', 'C · Register profiles', 'D · Handheld terminal']}
+  widths={['14%', '22%', '21%', '21%', '22%']}
+  rows={[
+    ['Who sets it up', 'A manager, on the register', 'The club, once, for every register', 'The club, once per register', 'Nobody new: it follows the register’s pages'],
+    ['What staff see', 'The order on the left, their pages on the right, Keypad and All items at the bottom', 'The same pills on every register', 'Only their station’s pages', 'Pages, Library, Keypad; the sale in a sheet'],
+    ['Color', 'Per page, as a dot', 'Dot, tint or off, club-wide', 'On or off per register', 'The same dots as the register'],
+    ['Reports', 'Unchanged', 'Unchanged', 'Unchanged', 'Unchanged'],
+    ['New to build', 'Pages, a slot grid, setup mode, a keypad', 'A color and an order on a category', 'Assigning pages to a register', 'A pages tab and a sale sheet on the phone'],
+    ['Answers', 'Jarrette (more items), Justin (speed)', 'Jonathan and Jarrette (color), Weston (no new layer)', 'Justin (snack bar), Weston (test with clubs)', 'Justin (honor the setup on the handheld)'],
+    ['Status', <StatusPill tone="open">Open</StatusPill>, <StatusPill tone="open">Open</StatusPill>, <StatusPill tone="open">Open</StatusPill>, <StatusPill tone="open">Open</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Recommendation">
+<Callout tone="mint" title="Ship B’s color setting first, then try A and C with the pilot clubs">
+B is the smallest step and needs no new layer: a color and an order on each category, and one club-wide switch for dot, tint or off. That settles the Dec 11 color question for every club at once. A and C are the bigger idea, a register set up for its station, and D makes sure the handheld honors whatever the club sets up. Put them in front of the clubs Jonathan named, as Weston suggested, and let their reactions decide.
+</Callout>
+</Section>
+
+<Section title="Open questions for Weston">
+<DocTable
+  columns={['Question', 'Proposal leans']}
+  widths={['55%', '45%']}
+  rows={[
+    ['Who can change a layout on the register?', 'A manager PIN to open setup; staff can only use it.'],
+    ['Are pages per register, or shared by the club?', 'Shared: built once, assigned per register (C).'],
+    ['Does setup live on the register, in the back office, or both?', 'Both: quick fixes on the register, full setup in the back office.'],
+    ['Seven pages: the right limit?', 'Yes for the pilot; revisit with real use.'],
+    ['On the phone, does a page keep the register’s layout or get its own?', 'The register’s, read row by row with empty slots closed up; a phone-only layout only if pilot clubs ask.'],
+    ['Does a keyed-in amount need a manager PIN above a limit?', 'Yes above a club-set amount, the way discounts work today.'],
+    ['Should a long press on a filled tile open setup too?', 'Empty slots only for the pilot; a long press on an item is better kept for its details.'],
+  ]}
+/>
+</Section>
+
+<Section title="In their own words">
+<Quote cite="Justin, Dec 15">…can it be dynamic? Can you do like a custom setup screen, same like with the way we do a custom setup screen for like assigning tables?</Quote>
+<Quote cite="Weston, Dec 15">We can try. We can see, right? I want to see what people think and how they feel about it, and we can go from there.</Quote>
+</Section>
+
+</DocPage>
