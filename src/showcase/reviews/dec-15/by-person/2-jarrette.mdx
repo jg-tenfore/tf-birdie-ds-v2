@@ -9,7 +9,7 @@ import { TopicCards } from '../TopicCards';
 <Banner
   eyebrow="By person · Jarrette"
   title="Jarrette: room on the tee sheet, and Pro Shop like Quick Order"
-  pills={<><Pill>Most feedback</Pill><Pill tone="brand">9 asks</Pill><Pill tone="mint">"Let’s get it in"</Pill></>}
+  pills={<><Pill tone="amber">+ Justin’s take, Dec 15</Pill><Pill>Most feedback</Pill><Pill tone="brand">9 asks</Pill><Pill tone="mint">"Let’s get it in"</Pill></>}
   actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">All three</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink></>}
 >
   Jarrette gave the most specific feedback, from eleven years of hearing what clubs ask for: more tee times, uncut names, less clutter. Jarrette loved the direction (<i>"1,000% better"</i>, <i>"I’m ready to put this in"</i>) and was precise about the Pro Shop: <i>"Make it look exactly like Quick Order."</i> Jarrette also pointed out it is a design change, not a functional one: <i>"Birdie’s going to work exactly the same."</i>
@@ -32,6 +32,18 @@ import { TopicCards } from '../TopicCards';
     [<>Groups without images are fine to save space; or the picture in the last quarter of the pill, full height, optional.</>, 'Exactly that, as an option per group.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--pills-ending-in-a-picture">C</DocLink></>],
     [<>On the handheld: get rid of all the rainbow.</>, 'Categories as a white list with color dots, or the tablet pills over the items.', <><DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld A</DocLink> · <DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--pills-over-the-items">B</DocLink></>],
     [<>Test it with clients.</>, 'Pilot with the clubs Jonathan named before settling push or overlay.', <StatusPill tone="next">Next</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Where Justin sees it differently" intro="From Justin and Weston’s Dec 15 chat about this feedback. Justin agrees on space and on more items; the difference is whether color stays. Nothing here is decided: the pilot clubs try both.">
+<DocTable
+  columns={['What Jarrette said', 'Justin’s view', 'What Justin proposes', 'Status']}
+  widths={['24%', '34%', '30%', '12%']}
+  rows={[
+    [<><i>"Make it look exactly like Quick Order"</i>: replace the color-blocked groups with white pills.</>, <>The colors aren’t decoration; they’re how the register gets read. Most restaurant and retail registers group categories by color so staff work by reflex: when a guest asks for something, they know exactly where it is without reading or typing.</>, <>Take Quick Order’s pill layout, since Jarrette is right about space, but keep the color as a dot whose color the club chooses. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    [<>Gets why groups have colors (Golf Balls is red, no reading needed) but finds them too distracting.</>, <>Justin admits it can look busy: <i>"I know it doesn’t look clean."</i> But the people at the counter often aren’t tech-savvy and move fast; recognizing a color beats reading a label.</>, <>Let each club set how loud the color is: a dot (A), no color (B) or a tinted pill. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--plain-white-pills">B</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    [<>Fit 6, 12 or 18 items on a screen, not 8.</>, 'Agrees, and would go further: each register should show only what that person sells.', 'A quick menu per register: the snack bar sees its ten items, the golf shop sees gloves, balls and apparel. Items stay in their categories for accounting.', <StatusPill tone="next">Next</StatusPill>],
   ]}
 />
 </Section>

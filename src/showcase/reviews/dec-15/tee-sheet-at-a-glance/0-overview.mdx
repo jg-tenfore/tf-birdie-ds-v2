@@ -1,0 +1,194 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Prose, Quote, Rule, Section, StatusPill } from '../../../../stories/docs-kit/docs-kit';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/Tee sheet at a glance/Overview" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 15, 2026 · From the Dec 8 call with Jared"
+  title="The whole tee sheet at a glance, in the right rail"
+  pills={<><Pill tone="brand">3 proposals</Pill><Pill>27 holes + short course</Pill><Pill>Clover Mini · 1280 × 800</Pill><Pill>Invented data</Pill><Pill tone="amber">Tee sheet only</Pill></>}
+  actions={<><DocLink to="reviews-dec-15-tee-sheet-at-a-glance-a-heat-map-rail--at-a-glance">A · Heat map rail</DocLink><DocLink to="reviews-dec-15-tee-sheet-at-a-glance-b-busy-by-hour--percent-booked">B · Busy by hour</DocLink><DocLink to="reviews-dec-15-tee-sheet-at-a-glance-c-find-an-opening--phone-call">C · Find an opening</DocLink></>}
+>
+  On Dec 8, Jared walked Weston and Justin through how his 27-hole pro shop runs its tee sheet. One view did most of the talking: a zoomed-out map of the whole day, every nine side by side, where one click takes the sheet to any time on any course. Jared said it is the main thing holding him back from switching. These three prototypes put that view in a rail on the right of Birdie’s tee sheet. The rail opens and closes from the toolbar, shows where the sheet is, and lets staff scroll the day or tap straight into a course and time.
+</Banner>
+
+<Section title="The call" intro="Dec 8, 2026 · 31 minutes · Weston, Jared (pro shop, a 27-hole club with a par 3 short course) and Justin.">
+<Prose>
+
+- **The club.** Three nines and a short course. On weekends the nines run as two overlapping 18-hole rotations; in spring and fall, when only two nines are open, they pick the rotation on the day. Main nines on 8-minute times; the short course starts at 9 and, Jared thinks, should be on 10.
+- **The view.** Their main grid shows the first nine of each group. Next to it sits the *at a glance* view: narrow columns for each nine and the short course, one row per tee time, every cell colored by status. Staff read the day off it and jump around it all day.
+- **Crossovers.** An 18-hole group on a rotation’s first nine is placed on its second nine about two hours later, automatically. Those seats show as a band between two black lines, tinted the color of the nine the groups come from. Nobody online or on the phone can book into a crossover; staff can when there’s room to squeeze a group out.
+- **Where it hurts today.** Changing the crossover mid-day is buggy and can open seats it shouldn’t. Blocks can be edited by anyone. Tee sheets are built day by day, two weeks at a time, with 9-only windows set by hand. A fake customer called *Block League* exists only because blocks can’t be copied.
+- **Why he hasn’t switched.** Jared has looked at five other systems in the last two years. None of them shows a 27-hole sheet like this, and his staff are trained on it. Weston said TenFore will build it as a view and wants Jared’s feedback before the 2027 season; Jared agreed.
+
+</Prose>
+<Quote cite="Jared">I view the heat map as just like a super zoomed out version of, you know, what's in the middle.</Quote>
+<Quote cite="Jared">Instead of me scrolling in the middle all the way down to, you know, 4 o'clock, I just can take my mouse. Click, you know, double-click over here, 4:30 underneath this red column.</Quote>
+<Quote cite="Jared">Maybe I'm old school, but I've just been ingrained in looking at this heat map.</Quote>
+</Section>
+
+<Section title="What caught their interest" intro="And where each one lands in the proposals.">
+<DocTable
+  columns={['Who', 'What', 'In the proposals']}
+  widths={['13%', '47%', '40%']}
+  rows={[
+    ['Jared', 'The whole day in one view: every nine and the short course, every tee time, colored by status.', 'The rail itself. A draws it seat by seat, B hour by hour, C draws only the openings.'],
+    ['Jared', <>Click a cell and the sheet goes there: a caller asks for 4 o’clock and he double-clicks 4:30 under the right nine instead of scrolling.</>, 'All three: one tap jumps the sheet to that course and time, and the row flashes.'],
+    ['Jared', <>The short course in the same view: <i>“if someone wants a tee time on par 3 course at 4 o'clock, boom.”</i></>, 'A has a PAR 3 column; tapping it switches the sheet to the short course.'],
+    ['Jared', 'Crossover bands he can read at a glance: black lines, tinted with the nine the groups come from.', 'A draws the bands the same way. On the sheet, turning groups are labeled “from Ponds”, and empty held seats say HOLD.'],
+    ['Jared', 'Squeezing a group into a crossover when there’s room. Staff can, online and phone can’t.', 'C: Include crossover holds, marked staff only. The sheet shows HOLD seats instead of hiding them.'],
+    ['Jared', 'The rotation shows in one small place, so staff can miss it.', 'Every course header names its rotation or its crossover window; A repeats them above the map.'],
+    ['Jared', 'Late tee times must be 9 holes only, or online golfers book 18 they can’t finish.', 'C won’t offer 18 holes after 3 PM, and says why.'],
+    ['Jared', 'An overview of the day for managing the course, and % booked on each day of the week.', 'B: busy by hour, and a week strip with % booked for each day.'],
+    ['Weston', 'Build the 27-hole view and get Jared’s feedback before the 2027 season.', 'This folder. A is the closest match to what Jared uses today.'],
+    ['Weston', <>Not giving people ways to get in trouble, while keeping enough freedom to fix a bad day for a golfer.</>, 'Holds stay out of every search and count unless staff switch them on (C).'],
+  ]}
+/>
+</Section>
+
+<Section title="Takeaways">
+<Prose>
+
+1. **For a 27-hole club this view is a deal breaker.** It’s the first thing Jared would look for in Birdie, and his staff are trained on it.
+2. **It is a way to move around the sheet, not a report.** The value is the jump: tap a time on a course and you are there. Anything we build has to make that one tap.
+3. **Crossovers have to be visible without opening them.** Jared rarely opens a crossover; he reads them from the bands. The sheet should show turning groups and held seats as they are.
+4. **Keep the habit, change the colors later.** Their key (purple booked, yellow 18, green 9, blue blocks, red dot no-show) is muscle memory. A familiar palette lowers the cost of switching.
+5. **The rules belong in the tool.** 9-only after 3 PM, crossover holds, blocks only some people can change: today these are habits and workarounds. Birdie can apply them for the staff.
+6. **Short course on its own interval.** It runs on 10-minute times next to 8-minute nines; the view has to line both up by clock time, not by row.
+
+</Prose>
+</Section>
+
+<Section title="What the three have in common">
+<Prose>
+
+- **At a glance** in the toolbar opens and closes the rail. The sheet narrows to make room; nothing sits on top of it.
+- **Tap to jump.** The sheet scrolls to that course and time and the row flashes. On a touch screen one tap does it; Jared double-clicks because a single click selects in his software.
+- **You are here.** An outlined box on the rail shows the part of the day the sheet is showing, over the courses it is showing.
+- **Scroll from the rail.** Drag the time column like a scrollbar, or use a wheel or trackpad over the rail, and the sheet follows.
+- **The sheet carries the rotation.** Each course header says where its 18s turn, or when it takes crossovers. Turning groups show *from Ponds*, and seats held for them show HOLD.
+- The same invented day in all three: Ponds, Valley and Rolling on two rotations (Ponds → Valley till 9:52, Rolling → Ponds till 11:52), a 2 h 08 turn, 9 holes only after 3 PM, a short course on 10-minute times from 9 AM, an outing, a league and a maintenance block. Now is 1:12 PM.
+
+</Prose>
+</Section>
+
+<Section title="Three proposals">
+
+<Rule
+  n={1}
+  eyebrow="A · Heat map rail"
+  title="Their view, on Birdie’s sheet"
+  img="docs/reviews/dec-15/glance-a.webp"
+  caption="Valley at 4:32 PM tapped: the sheet jumped there and the row flashed. The outlined box on the map is where the sheet is."
+  links={[{ label: 'At a glance', to: 'reviews-dec-15-tee-sheet-at-a-glance-a-heat-map-rail--at-a-glance' }, { label: 'The short course call', to: 'reviews-dec-15-tee-sheet-at-a-glance-a-heat-map-rail--short-course-call' }, { label: 'Familiar colors', to: 'reviews-dec-15-tee-sheet-at-a-glance-a-heat-map-rail--familiar-colors' }, { label: 'Rail closed', to: 'reviews-dec-15-tee-sheet-at-a-glance-a-heat-map-rail--rail-closed' }]}
+>
+  The closest to what Jared uses. One narrow column per nine plus the short course, one cell per seat, 6 AM to 7 PM with nothing to scroll. Darker green is further along the day: booked, checked in for 9, checked in for 18. Crossover bands sit between black lines in the color of the nine the groups come from. Tap a cell to jump; the readout under the map says what’s there (*2 open · 2 booked*). **Familiar colors** switches the map to Jared’s current key, so staff keep the habit while they learn the sheet. The rail is 260 px; the sheet keeps 74 px a seat.
+</Rule>
+
+<Rule
+  n={2}
+  flip
+  eyebrow="B · Busy by hour"
+  title="The manager’s view: where the day is busy"
+  img="docs/reviews/dec-15/glance-b.webp"
+  caption="% booked by hour and course, the week strip on top. Tap a block to jump to its first open time."
+  links={[{ label: '% booked', to: 'reviews-dec-15-tee-sheet-at-a-glance-b-busy-by-hour--percent-booked' }, { label: 'Open seats', to: 'reviews-dec-15-tee-sheet-at-a-glance-b-busy-by-hour--open-seats' }, { label: 'Another day', to: 'reviews-dec-15-tee-sheet-at-a-glance-b-busy-by-hour--another-day' }]}
+>
+  One step further out. One block per hour per course, shaded by how full it is, with the number written in, so it reads from across the counter. The week strip carries Jared’s day header (% booked for each day); tap a day to load it. Switch the blocks between **% booked** and **Open seats**, or tap **Most room left** to go to the emptiest hour still to come. Simpler and calmer than A, but it gives up the seat-level detail and the crossover bands Jared reads today.
+</Rule>
+
+<Rule
+  n={3}
+  eyebrow="C · Find an opening"
+  title="Start from the phone call"
+  img="docs/reviews/dec-15/glance-c.webp"
+  caption="Two players, 9 holes, around 4 PM: the closest openings, the ribbon above shows every match across the day."
+  links={[{ label: 'The phone call', to: 'reviews-dec-15-tee-sheet-at-a-glance-c-find-an-opening--phone-call' }, { label: '18 holes around 4 PM', to: 'reviews-dec-15-tee-sheet-at-a-glance-c-find-an-opening--eighteen-late' }, { label: 'Crossover holds', to: 'reviews-dec-15-tee-sheet-at-a-glance-c-find-an-opening--crossover-holds' }]}
+>
+  Most uses of the map Jared showed began with a caller. C starts there: players, 9 or 18, and a time, and the rail lists the closest openings that follow the club’s rules. 18 holes only before 3 PM and only where the group can make the turn (held automatically on a rotation’s first nine; elsewhere the next nine needs room 2 h 08 later). The short course is 9 holes. Crossover holds stay out unless staff switch them on. The ribbon on top is the 10,000-foot view of the answer: every opening that fits, by course, across the day.
+</Rule>
+
+</Section>
+
+<Section title="Their color key, and Birdie’s" intro="Proposal A offers both: Birdie colors by default, Familiar colors for a club coming from their current software.">
+<DocTable
+  columns={['Status', 'Their sheet today', 'Birdie colors']}
+  widths={['30%', '35%', '35%']}
+  rows={[
+    ['Open', 'White', 'White'],
+    ['Booked, not checked in', 'Purple', 'Pale green'],
+    ['Checked in · 9 holes', 'Green', 'Mid green'],
+    ['Checked in · 18 holes', 'Yellow', 'Dark green'],
+    ['No-show', 'Red dot', 'Red dot'],
+    ['League', 'Light green', 'Purple, Birdie’s event color'],
+    ['Blocked', 'Light and dark blue', 'Slate gray'],
+    ['Crossover (turning group)', 'The source nine’s color, between black lines', 'The source nine’s color, between black lines'],
+    ['Crossover hold (empty seat in a band)', 'Part of the same tinted band', 'A light tint of the source nine; HOLD on the sheet'],
+  ]}
+/>
+<img src="docs/reviews/dec-15/glance-af.webp" alt="Proposal A with familiar colors" style={{ width: '100%', marginTop: 16, borderRadius: 12, border: '1px solid #c0c9c1' }} />
+</Section>
+
+<Section title="Side by side">
+<DocTable
+  columns={['', 'A · Heat map rail', 'B · Busy by hour', 'C · Find an opening']}
+  widths={['19%', '27%', '27%', '27%']}
+  rows={[
+    ['Shows', 'Every seat, all day, every course', 'Each hour on each course, as % or seats left', 'Only the openings that fit the request'],
+    ['Best for', 'Staff who already read a heat map', 'Managers, a quiet look at the day', 'The phone call'],
+    ['Crossovers', 'Bands between black lines, like today', 'Held seats left out of the numbers', 'Applies the turn; holds are opt-in, staff only'],
+    ['Rules (9 only after 3, holds)', 'Shown, not applied', 'Not shown', 'Applied'],
+    ['Rail width', '260 px', '300 px', '320 px'],
+    ['For a club switching to Birdie', 'Lowest: it’s the view they know, in their colors if they want', 'New, but easy to read', 'New habit; fastest once learned'],
+  ]}
+/>
+</Section>
+
+<Section title="Recommendation">
+<Callout title="Start with A, add C as its search">
+  Build **A** as the *At a glance* rail: it is what Jared asked for, it keeps his staff’s habit, and Familiar colors lowers the cost of switching. Then give the rail a search mode from **C** (players, 9 or 18, a time), so the phone call answers itself and the club’s rules are applied, not remembered. **B**’s numbers belong elsewhere on the sheet rather than in a rail of their own: the week strip in the date picker, % booked by hour in the day summary.
+</Callout>
+</Section>
+
+<Section title="Open questions">
+<DocTable
+  columns={['Question', 'Why it matters', '']}
+  widths={['40%', '48%', '12%']}
+  rows={[
+    ['One tap or double tap to jump on the terminal?', 'One tap is natural on touch. Double-click is what Jared’s staff do on a desktop.', <StatusPill tone="open" />],
+    ['Offer Familiar colors to every club, or only in a club’s first season?', 'It helps a switching club, but two keys means two things to support.', <StatusPill tone="open" />],
+    ['Show the spring and fall “rotation” column?', 'Jared books 18s under a rotation picked on the day when only two nines are open; he hides the column in season.', <StatusPill tone="open" />],
+    ['What happens to the map when the crossover changes mid-day?', 'Their software gets this wrong and opens seats it shouldn’t. Birdie has to move the holds cleanly and show it.', <StatusPill tone="open" />],
+    ['Who can book into a crossover hold?', 'Staff only, but any staff or a manager? A PIN?', <StatusPill tone="open" />],
+    ['Is 2 h 08 the turn time, and is it per club or per day?', 'It decides where every crossover lands.', <StatusPill tone="open" />],
+    ['Does the at-a-glance view come to the handheld?', 'The rail is a terminal pattern; on a phone it would be its own screen.', <StatusPill tone="open" />],
+  ]}
+/>
+</Section>
+
+<Section title="Also from the call, outside this folder" intro="Tee sheet priorities only, for now. These came up and are parked here so they aren’t lost.">
+<DocTable
+  columns={['Topic', 'What was said', '']}
+  widths={['24%', '64%', '12%']}
+  rows={[
+    ['Locked blocks', 'Blocks anyone can edit; Jared wants them hard-locked by permission, and outings set as blocks so they don’t skew dynamic pricing.', <StatusPill tone="parked" />],
+    ['Schedules and templates', 'Weston described building a schedule once (Monday to Thursday Gold → Red, from this time to this time) and assigning it to days, instead of building every day by hand.', <StatusPill tone="parked" />],
+    ['Copying leagues', 'Blocks can’t be copied, so a fake customer named Block League holds league times for the season.', <StatusPill tone="parked" />],
+    ['Short course interval', 'Should be 10 minutes: families, and it backs up.', <StatusPill tone="parked" />],
+    ['Kiosk check-in', <>Jared cited an industry report: close to half of golfers would rather not stop at the counter. Weston: even 30% on a kiosk turns the counter into <i>“an interaction and not a transaction.”</i></>, <StatusPill tone="parked" />],
+    ['Online booking and cloud', 'Logging in twice, no code login, cancel buried; their current software is server-based and can’t be reached from home.', <StatusPill tone="parked" />],
+  ]}
+/>
+</Section>
+
+<Section title="Next step">
+<Prose>
+
+Weston said he would share the 27-hole view with Jared for feedback before the 2027 season. A (with Familiar colors) is the one to share first; C’s search can follow once A is agreed.
+
+</Prose>
+</Section>
+
+</DocPage>

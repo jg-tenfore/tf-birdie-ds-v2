@@ -9,9 +9,9 @@ import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Quote, Section, Stat
   eyebrow="Review · Dec 15, 2026 · By person"
   title="Who asked for what"
   pills={<><Pill>Weston · presenting</Pill><Pill>Jarrette · most feedback</Pill><Pill>Jonathan · sales and demos</Pill></>}
-  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-summary--overview">Back to the summary</DocLink></>}
+  actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-justin-s-proposal-overview--overview">Justin’s proposal</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-summary--overview">Back to the summary</DocLink></>}
 >
-  The same Dec 11 feedback as the summary, sorted by who said it. Each person’s page lists what they said and the proposal that answers it, with a link to the mockup. This page shows where the three agree, and where they pull in different directions.
+  The same Dec 11 feedback as the summary, sorted by who said it. Each person’s page lists what they said and the proposal that answers it, with a link to the mockup. This page shows where the three agree, and where they pull in different directions. Each page also has Justin’s take from the Dec 15 chat with Weston: where Justin sees it differently, and what Justin would propose.
 </Banner>
 
 <Section title="Where they stand, topic by topic" intro="Empty means they didn’t speak to it. The last column is the proposal that tries to satisfy everyone.">
@@ -32,9 +32,26 @@ import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Quote, Section, Stat
 />
 </Section>
 
-<Section title="The one real disagreement">
+<Section title="Justin’s take, from the Dec 15 chat" intro="Justin agrees on space, more items per screen and a clean demo club. The difference is whether color stays on the groups, plus one new idea.">
+<DocTable
+  columns={['Point', 'Justin’s view', 'What Justin proposes', 'Status']}
+  widths={['18%', '36%', '34%', '12%']}
+  rows={[
+    ['Color on the groups', 'A common pattern on restaurant and retail registers. Staff learn the color and reach for it without reading, which matters for people who aren’t tech-savvy and work fast.', <>Keep color as a cue, chosen by each club per category; the white pills with a dot are the middle ground. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    ['Colors as a setting', 'Not a new layer: it is still the product category, and accounting does not change.', <>A color field on each product category in setup. <DocLink to="reviews-dec-15-justins-proposal-b-club-categories--color-as-a-dot">Prototype B</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    ['A quick menu per register', 'The snack bar sells about ten items; the golf shop sells gloves, balls and apparel. Each register should show only its own.', <>Set up like the table-assignment screen. Weston: possible, but another layer; see what clubs think first. <DocLink to="reviews-dec-15-justins-proposal-c-register-profiles--snack-bar">Prototype C</DocLink></>, <StatusPill tone="next">Next</StatusPill>],
+    ['Test with clubs', 'Agrees with Weston: make the options and see what clubs say.', 'Pilot clubs see both looks (A and B) and the quick menu.', <StatusPill tone="next">Next</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="The real disagreements">
 <Callout tone="amber" title="Push or overlay the order">
 Weston wants to keep every group visible; Jarrette wants every pixel of sheet width. Neither is wrong, and it depends on the screen: with one 18-hole course there is room to push on every device; with two courses on an iPad, or three nines on a Clover Mini, pushing cuts names. The proposal is to let the width decide, and to test it with the clubs Jonathan named before settling it.
+</Callout>
+
+<Callout tone="amber" title="Color on the Pro Shop groups">
+Jarrette wants the groups to look exactly like Quick Order, and Jonathan finds the colors too loud. Justin thinks the color does real work: staff find things by color without reading. The proposal sits between them: white pills sized to their text, with a color dot the club chooses (A), and no color (B) for clubs that don’t want it. Weston’s call is to let the pilot clubs decide.
 </Callout>
 </Section>
 

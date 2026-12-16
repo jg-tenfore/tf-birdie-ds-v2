@@ -9,7 +9,7 @@ import { TopicCards } from '../TopicCards';
 <Banner
   eyebrow="By person · Weston"
   title="Weston: speed without losing context"
-  pills={<><Pill>Presented the designs</Pill><Pill tone="brand">6 asks</Pill></>}
+  pills={<><Pill tone="amber">+ Justin’s take, Dec 15</Pill><Pill>Presented the designs</Pill><Pill tone="brand">6 asks</Pill></>}
   actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">All three</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jonathan--overview">Jonathan</DocLink></>}
 >
   Weston showed the work and mostly listened: <i>"I listen to everybody and get good ideas and then try to figure out what we need to do."</i> Weston’s own goal throughout was speed at the counter without losing your place on the tee sheet, and testing the new pattern with clubs before deciding.
@@ -30,6 +30,19 @@ import { TopicCards } from '../TopicCards';
     [<>Times on both sides: not needed on an 18-hole course; yes on multi-course.</>, 'Repeat the time per course on multi-course sheets where it fits; a pinned time column where it doesn’t.', <><DocLink to="prototypes-tablet-tee-sheet-club-layouts--three-nines">Three nines</DocLink></>],
     [<>Clean up the colors: <i>"I was looking for the functionality side of it."</i></>, 'Calmer tee sheet: one strong color for the primary action, blocked times light gray, outlined secondary buttons.', <><DocLink to="reviews-dec-15-4-a-calmer-tee-sheet--calm">Calm</DocLink></>],
     [<>A separate demo account for sales, and test with clubs: <i>"maybe people hate it… then we’ll adjust."</i></>, 'A clean demo club; test the order-on-the-sheet pattern with the pilot clubs before settling push or overlay.', <StatusPill tone="next">Next</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Justin’s take, from the Dec 15 chat" intro="Justin and Weston went over the Dec 11 feedback on Dec 15. What Weston said there, where Justin sees it differently, and what Justin would propose. Nothing here is decided: Weston wants pilot clubs to try it first.">
+<DocTable
+  columns={['What Weston said', 'Justin’s view', 'What Justin proposes', 'Status']}
+  widths={['27%', '31%', '30%', '12%']}
+  rows={[
+    [<>Passed on that Jarrette and Jonathan didn’t like the colored product groups: <i>"take that into consideration."</i></>, <>Color-coded categories are a common pattern on restaurant and retail registers: <i>"not trying to reinvent the wheel."</i> Staff learn the color and go straight to it, without reading every item.</>, <>Keep a color cue, but let each club choose the colors per category up front. Option A, white pills with a color dot, is the middle ground. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    [<>On colors per category: <i>"right now we do these as product categories. I don’t think we’d want to introduce another layer."</i></>, 'It stays the product category. The color is a setting on the category, not a new layer, and accounting does not change.', 'A color field on each product category in setup; the register reads it.', <StatusPill tone="open">Open</StatusPill>],
+    [<>On a custom register screen: <i>"Anything’s possible… We would just have to add another, probably, layer… I want to see what people think."</i></>, 'People at different registers sell different things: the snack bar sells about ten items, the golf shop sells gloves, balls and apparel. Each should see only their own.', <>A quick menu per register, set up like the table-assignment screen. Items stay in their categories for accounting; only the register view changes. Show it to the pilot clubs as an R&D idea. <DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-justin-s-proposal-overview--overview">Justin’s proposal</DocLink></>, <StatusPill tone="next">Next</StatusPill>],
+    [<>Give some courses the link and access to Birdie, set up calls, and <i>"decide what people like the best."</i> <i>"I totally see where you’re coming from."</i></>, <>Agreed: <i>"We can make a ton of things… and just see what they say."</i></>, 'Put both looks in front of the pilot clubs (color groups and Quick Order pills, A and B), plus the quick menu, and let their reactions settle it.', <StatusPill tone="next">Next</StatusPill>],
   ]}
 />
 </Section>

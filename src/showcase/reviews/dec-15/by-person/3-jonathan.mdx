@@ -9,7 +9,7 @@ import { TopicCards } from '../TopicCards';
 <Banner
   eyebrow="By person · Jonathan"
   title="Jonathan: what wins a demo"
-  pills={<><Pill>Sales and demos</Pill><Pill tone="brand">6 asks</Pill><Pill tone="amber">PGA Show</Pill></>}
+  pills={<><Pill tone="amber">+ Justin’s take, Dec 15</Pill><Pill>Sales and demos</Pill><Pill tone="brand">6 asks</Pill><Pill tone="amber">PGA Show</Pill></>}
   actions={<><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">All three</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-weston--overview">Weston</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-jarrette--overview">Jarrette</DocLink></>}
 >
   Jonathan looked at it as a seller: <i>"It just looks so much more professional."</i> Jonathan’s feedback was about what clubs see in a demo — clean, consistent images, real tables instead of square boxes — and about having it ready for the PGA Show, on a MacBook and a PC as well as the Clover.
@@ -27,6 +27,18 @@ import { TopicCards } from '../TopicCards';
     [<>Category buttons are <i>"twice the size they need to be based on the text"</i>; Drinks takes about a third of the screen. A gradient could keep the color for clubs that want it.</>, 'Pills sized to their text; the color kept as a dot. A tinted pill is the fallback if clubs miss the color.', <><DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>],
     [<>The handheld colors look homemade next to everything else; at least a 50% gradient so it is less "kiddie".</>, 'White list with color dots; a softened tint is the fallback.', <><DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld A</DocLink></>],
     [<>Is this a big job? And can it be at the PGA Show, on a MacBook, a PC and the Clover?</>, 'Mostly layout, not function (Jarrette: "Birdie’s going to work exactly the same"). For the show: compact rows on a mouse device, and check every flow with a mouse.', <><DocLink to="prototypes-tablet-tee-sheet-sheet-views--compact-rows">Compact rows</DocLink></>],
+  ]}
+/>
+</Section>
+
+<Section title="Where Justin sees it differently" intro="From Justin and Weston’s Dec 15 chat about this feedback. Justin and Jonathan land close: color for the clubs that want it. Nothing here is decided: the pilot clubs try it first.">
+<DocTable
+  columns={['What Jonathan said', 'Justin’s view', 'What Justin proposes', 'Status']}
+  widths={['24%', '34%', '30%', '12%']}
+  rows={[
+    [<>Category buttons are twice the size they need to be; a gradient could keep the color <i>"for clubs that want it."</i></>, 'The same idea from the other side: clubs that want color should have it, and the club should define it. Every course uses color differently.', <>Pills sized to their text, with a color per category that the club sets up front. <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    [<>The handheld colors look homemade; at least a 50% gradient so it is less "kiddie".</>, <>Fair on the look: <i>"I know it doesn’t look clean."</i> But the goal is speed for staff who aren’t tech-savvy, and color is what they learn first.</>, <>Tone the color down rather than drop it: club-chosen and muted, or the white list with dots. <DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld A</DocLink></>, <StatusPill tone="open">Open</StatusPill>],
+    [<>A clean demo site with standardized images improves the chances.</>, 'Agrees, and would load a lot more menu items into it so the inventory looks real.', 'A demo club with a full menu and consistent photos.', <StatusPill tone="next">Next</StatusPill>],
   ]}
 />
 </Section>
