@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Prose, Quote, Section, StatusPill, tabletPrototype, DocButton } from '../../../stories/docs-kit/docs-kit';
+
+<Meta title="Reviews/Dec 15 – Feedback from the Dec 11 catchup/Summary" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 15, 2026"
+  title="Feedback from the Dec 11 weekly catchup"
+  pills={<><Pill>9 opportunities</Pill><Pill tone="brand">4 mockups in this folder</Pill><Pill tone="amber">Asked for: demo Monday</Pill></>}
+  actions={<><DocButton to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">Pro Shop like Quick Order</DocButton><DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">Handheld without the rainbow</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-today-vs-proposal--overview">Today vs proposal</DocLink><DocLink to="reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview">By person</DocLink></>}
+>
+  On Friday, Dec 11 (2:27–2:49 PM), Weston walked Jarrette and Jonathan through Birdie V2: the tee sheet with the order beside it, the Pro Shop register, Quick Order and the handheld. The reaction was strongly positive (“1,000% better”, “I’m ready to put this in”), with clear asks on three things: the Pro Shop should look like Quick Order, the handheld loses its rainbow, and the order must not cost the tee sheet its room. This page lists everything said as opportunities, with a proposal for each; the biggest have working mockups in this folder. <b>Today vs proposal</b> sets each original design beside its proposal with everything said about it, and <b>By person</b> sorts it by who said it.
+</Banner>
+
+<Section title="What we heard" intro="The themes, in the order they came up.">
+<DocTable
+  columns={['Theme', 'What was said', 'Signal']}
+  widths={['22%', '58%', '20%']}
+  rows={[
+    ['Building the order on the tee sheet', <>Weston: stay on the tee sheet, add a player, pay, the next one — “you don’t lose context.” Jonathan: “so clean… advanced and innovative.”</>, <StatusPill tone="done">Loved</StatusPill>],
+    ['Room on the tee sheet', <>Jarrette: the order “taking up tee sheet space” is the complaint Jarrette has heard for eleven years. Three nines, an iPad, cut-off names. Overlay rather than squeeze; Weston would rather not cover groups.</>, <StatusPill tone="open">Concern</StatusPill>],
+    ['Off by default', <>A clerk mostly works the sheet, not the register: the order should be gone until something is on it. Agreed by all three.</>, <StatusPill tone="done">Agreed</StatusPill>],
+    ['Compact view', <>Weston: a compact view shows about four hours; worse for touch, better with a mouse on the new platforms.</>, <StatusPill tone="next">Liked</StatusPill>],
+    ['Times on each column', <>Jarrette: “we still haven’t solved putting the times on each column” — on multi-course, so nobody looks all the way left.</>, <StatusPill tone="open">Open</StatusPill>],
+    ['Contrast on the tee sheet', <>Jarrette: “black, white, black, white, blue… it makes your eye compete.” Weston agreed; it was a functionality pass.</>, <StatusPill tone="open">Fix</StatusPill>],
+    ['Customer profile in place', <>Edit the email, see gift cards and history without a customer search.</>, <StatusPill tone="done">Loved</StatusPill>],
+    ['Pro Shop like Quick Order', <>Jarrette: “Why isn’t Pro Shop like this?” Replace the color-blocked groups with Quick Order’s white pills, smaller images, white tiles. Jonathan: the tiles are twice the size they need to be.</>, <StatusPill tone="now">Ask</StatusPill>],
+    ['Handheld colors', <>The Quest’s rainbow tiles: “get rid of all the rainbow”, “takes away from it”; a softer color would help.</>, <StatusPill tone="now">Ask</StatusPill>],
+    ['Demos and the PGA Show', <>50 demos in November; clean, consistent images win them, and 48 of 50 wanted real tables “instead of square boxes”. The show runs on a MacBook, a PC and the Clover.</>, <StatusPill tone="next">Opportunity</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="Opportunities and proposals" intro="One proposal each. Status says what exists today and what this folder adds.">
+<DocTable
+  columns={['#', 'Opportunity', 'Proposal', 'Status']}
+  widths={['4%', '24%', '52%', '20%']}
+  rows={[
+    ['1', 'The Pro Shop register should look like Quick Order', <>Product groups as white pills, always on screen (one tap, no back-back-back); the group’s color kept as a small dot; white item tiles, seven a row, 21 on one screen against about 8 today. Combos and Gift card stay pills with their own flows. Past three lines of groups, the rest go behind <b>More</b>.</>, <><StatusPill tone="now">Mockup</StatusPill> <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--white-pills-with-a-dot">A · recommended</DocLink></>],
+    ['2', 'An optional picture per product group', <>The last quarter of the pill is the group’s picture, full height, the word fading into it; a group without one is a plain pill. Costs width: fewer pills per row.</>, <><StatusPill tone="now">Mockup</StatusPill> <DocLink to="reviews-dec-15-1-pro-shop-like-quick-order--pills-ending-in-a-picture">C</DocLink></>],
+    ['3', 'The handheld without the rainbow', <>Categories as a white list with the color as a dot (twice as many on screen), or the tablet’s pills over the items.</>, <><StatusPill tone="now">Mockup</StatusPill> <DocLink to="reviews-dec-15-2-handheld-without-the-rainbow--white-list">A · recommended</DocLink></>],
+    ['4', 'The order must not cost the tee sheet its room', <>Keep it off until something is on it (built). Close it again once the order is paid. Let it <b>push</b> the sheet only where every slot keeps about 96px; where it would not — two courses on an iPad, three nines on a Clover Mini — it <b>overlays</b> the sheet until paid. The reservation panel keeps sliding over from the right.</>, <><StatusPill tone="now">Numbers</StatusPill> <DocLink to="reviews-dec-15-3-the-order-beside-the-tee-sheet--how-much-sheet-is-left">Space</DocLink> · <DocLink to="weston-edits-13-·-order-rail-tablet--empty-and-so-collapsible">Off today</DocLink></>],
+    ['5', 'More tee times on screen', <>Compact rows exist in the tee sheet’s settings. Make the density follow the device: <b>compact</b> on a mouse (MacBook, PC), <b>comfortable</b> on touch, either changeable.</>, <><StatusPill tone="next">Next</StatusPill> <DocLink to="prototypes-tablet-tee-sheet-sheet-views--compact-rows">Compact rows</DocLink></>],
+    ['6', 'The time on each course column', <>On multi-course sheets, repeat the time beside each course. It costs 54px a course: fine on two courses, but three nines on a Clover Mini drop below the name line even with no order. There, keep one time column and pin it as the sheet scrolls sideways.</>, <><StatusPill tone="open">Decide</StatusPill> <DocLink to="reviews-dec-15-4-a-calmer-tee-sheet--time-on-each-course">Mockup</DocLink></>],
+    ['7', 'Calmer contrast on the tee sheet', <>One strong color, for the one primary action on screen. Blocked times in light hatched gray instead of black stripes; secondary buttons outlined, not black; booking chips tonal. Status keeps its color, everything else steps back.</>, <><StatusPill tone="now">Mockup</StatusPill> <DocLink to="reviews-dec-15-4-a-calmer-tee-sheet--calm">Calm</DocLink></>],
+    ['8', 'Customer profile in place', <>Keep: open the person from the tee sheet, edit, see gift cards and history.</>, <><StatusPill tone="done">Built</StatusPill> <DocLink to="weston-edits-4-·-customer-profile-tablet--booker-record">Profile</DocLink></>],
+    ['9', 'Demo-ready for sales and the PGA Show', <>A demo club with consistent, clean product images (the register’s photos already are); lead with the table chart, which 48 of 50 demos asked for; check the flows on a MacBook and a PC with a mouse as well as the Clover.</>, <><StatusPill tone="next">Next</StatusPill> <DocLink to="v1-→-v2-migration-10-·-table-chart-tablet--the-floor-as-saved">Table chart</DocLink></>],
+  ]}
+/>
+</Section>
+
+<Section title="What to do for Monday">
+<Prose>
+
+1. **Pro Shop like Quick Order** (#1), option A. It is a layout change only — Jarrette: “Birdie’s going to work exactly the same” — and it is the most visible change in a demo.
+2. **The handheld list** (#3), the same change on the Quest.
+3. **Calmer tee sheet colors** (#7), then the **push or overlay rule** for the order (#4).
+4. Put the order-on-the-tee-sheet idea in front of clubs before going further. Jonathan named Montgomery, Sagamore, Kettle and Astor, maybe San Diego later.
+
+</Prose>
+</Section>
+
+<Section title="Open questions">
+<Callout tone="amber" title="To decide">
+<Prose>
+
+- **Pills:** A (color dot), B (plain) or C (picture at the end)? A keeps the color recognition Jarrette described without the color blocks.
+- **Overlay rule:** is 96px the right line for where the order stops pushing the sheet?
+- **Times on each column:** repeat per course where it fits, or a pinned time column everywhere?
+- **Density by device:** compact by default with a mouse?
+
+</Prose>
+</Callout>
+</Section>
+
+<Section title="In their words">
+<Quote cite="Jarrette">I think you go — all you got to do on this screen, Weston, is replace those color-blocked groups on the top. Make it look exactly like Quick Order. You’re gonna be able to fit a lot more.</Quote>
+<Quote cite="Jarrette">I love the slide-in from the right… if you’re zeroing in on a particular group, you don’t need any visibility on the tee sheet. But you’re right on the order. You kind of need both.</Quote>
+<Quote cite="Jonathan">It just looks so much more professional.</Quote>
+</Section>
+
+</DocPage>
