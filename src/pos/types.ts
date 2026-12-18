@@ -120,6 +120,12 @@ export interface TeeSheetSettings {
   gridEndHour: number;
   autoScrollNow: boolean;
   colorblindMode: boolean;
+  /**
+   * Whose names a booking block shows (Alt, Dec 17, 2026): `booker` — the group lead, as today —
+   * or `all`, every player in the group. Absent means `booker`. Only Alt reads it; Weston is
+   * asking clubs whether the counter needs every name or just the booker's.
+   */
+  sheetNames?: 'booker' | 'all';
 }
 
 // ─── Bookings ───────────────────────────────────────────────────────────────

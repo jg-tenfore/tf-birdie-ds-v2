@@ -1,0 +1,554 @@
+{
+  "g-t-tee-sheet": {
+    "title": "Tee sheet",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet"
+  },
+  "g-t-slideover": {
+    "title": "Reservation slide-over",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?res=p46"
+  },
+  "g-t-register": {
+    "title": "Golf on the order",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/register?booking=p46&from-res=p46"
+  },
+  "g-t-checkout": {
+    "title": "Checkout",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/register?booking=p46&from-res=p46&modal=checkout"
+  },
+  "g-t-reader": {
+    "title": "Card reader",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/register?booking=p46&from-res=p46&modal=payment&method=card"
+  },
+  "g-t-paid": {
+    "title": "Paid, receipt",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-payment--paid-receipt"
+  },
+  "g-t-res-paid": {
+    "title": "Already paid",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?res=p43"
+  },
+  "g-t-res-checkedin": {
+    "title": "Already checked in",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?res=p10"
+  },
+  "g-t-res-noshow": {
+    "title": "No-show",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?res=p11"
+  },
+  "g-t-partly-paid": {
+    "title": "Partly paid group",
+    "device": "tablet",
+    "story": "weston-edits-14-·-per-seat-cart-tablet--splitting-the-bill"
+  },
+  "g-t-no-name": {
+    "title": "Add a golfer",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?res=p46&cust=assign&cust-seat=1"
+  },
+  "g-t-rates": {
+    "title": "Rates on the register",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register/CHECK%20IN"
+  },
+  "g-t-walkin": {
+    "title": "Walk-in reservation",
+    "device": "tablet",
+    "story": "weston-edits-6-·-check-in-pay-tablet--walk-in-through-reservation"
+  },
+  "g-t-walkin-time": {
+    "title": "Change the walk-in time",
+    "device": "tablet",
+    "story": "weston-edits-6-·-check-in-pay-tablet--walk-in-change-time"
+  },
+  "g-t-max-players": {
+    "title": "Party at the player limit",
+    "device": "tablet",
+    "story": "weston-edits-2-·-player-rows-tablet--player-count-at-max"
+  },
+  "g-t-move": {
+    "title": "Move players",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?modal=move&t=1416"
+  },
+  "g-t-moved": {
+    "title": "Players moved",
+    "device": "tablet",
+    "story": "prototypes-tablet-tee-sheet-operations--move-players"
+  },
+  "g-t-new-booking": {
+    "title": "New booking",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?modal=new-booking&course=champ-front&t=1312&slot=0&p=2"
+  },
+  "g-p-tee-sheet": {
+    "title": "Tee sheet",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/"
+  },
+  "g-p-reservation": {
+    "title": "Reservation",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-1-·-reservation-panel-mobile--reservation"
+  },
+  "g-p-checkin-pay": {
+    "title": "Check in & pay",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-6-·-check-in-pay-mobile--check-in-and-pay"
+  },
+  "g-p-after": {
+    "title": "Golf on the order",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-6-·-check-in-pay-mobile--after-check-in-and-pay"
+  },
+  "g-p-checkout": {
+    "title": "Checkout",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--checkout-loaded-booking"
+  },
+  "g-p-tip": {
+    "title": "Tip",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--tip"
+  },
+  "g-p-reader": {
+    "title": "Card reader",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--reader-card"
+  },
+  "g-p-complete": {
+    "title": "Paid",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--payment-complete-from-booking"
+  },
+  "g-p-paid": {
+    "title": "Already paid in full",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-6-·-check-in-pay-mobile--paid-in-full"
+  },
+  "g-p-partly": {
+    "title": "Partly paid group",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-6-·-check-in-pay-mobile--partly-paid"
+  },
+  "g-p-member": {
+    "title": "Member, no charge",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-6-·-check-in-pay-mobile--member-no-charge"
+  },
+  "g-p-noshow": {
+    "title": "No-show",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-3-·-booking-check-in--detail-no-show"
+  },
+  "g-p-walkin": {
+    "title": "Walk-in from the register",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-6-·-check-in-pay-mobile--walk-in-from-register"
+  },
+  "g-p-move": {
+    "title": "Move the tee time",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-3-·-booking-check-in--move-tee-time"
+  },
+  "g-p-move-all": {
+    "title": "Move everyone",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-3-·-booking-check-in--move-everyone"
+  },
+  "g-p-add-player": {
+    "title": "Add a player",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-2-·-player-rows-mobile--add-player"
+  },
+  "g-p-remove-player": {
+    "title": "Remove a player",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-2-·-player-rows-mobile--remove-player"
+  },
+  "g-p-swap": {
+    "title": "Swap the customer",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-2-·-player-rows-mobile--swap-customer"
+  },
+  "r-t-favorites": {
+    "title": "Favorites",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register"
+  },
+  "r-t-group": {
+    "title": "Golf shop › Golf balls",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register/GOLF%20BALLS?order=retail"
+  },
+  "r-t-checkout": {
+    "title": "Checkout",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register?order=retail&modal=checkout"
+  },
+  "r-t-reader": {
+    "title": "Card reader",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register?order=retail&modal=payment&method=card"
+  },
+  "r-t-low-stock": {
+    "title": "Low and out of stock",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-16-·-inventory-tablet--the-register-flags-low-stock"
+  },
+  "r-t-tender-off": {
+    "title": "A tender switched off",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-18-·-settings-tablet--a-tender-switched-off"
+  },
+  "r-t-keypad": {
+    "title": "Keypad",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register/Keypad?order=retail"
+  },
+  "r-t-keyed": {
+    "title": "Keyed and added",
+    "device": "tablet",
+    "story": "prototypes-alt-register-categories--keypad"
+  },
+  "r-t-open-item": {
+    "title": "Open item",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini&cats=rail#/register?order=retail&modal=open-item"
+  },
+  "r-t-split-even": {
+    "title": "Split evenly",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-order-tools--split-evenly-three-ways",
+    "at": "[data-split-part=\"0\"][data-split-part-state=\"paid\"]"
+  },
+  "r-t-split-item": {
+    "title": "Split by item",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-order-tools--split-by-item"
+  },
+  "r-t-lookup": {
+    "title": "Order lookup",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/order-lookup"
+  },
+  "r-t-lookup-order": {
+    "title": "A past order",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/order-lookup?ord=%23A-20400"
+  },
+  "r-t-refund-line": {
+    "title": "Refund one line",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-12-·-order-lookup-tablet--refund-one-line"
+  },
+  "r-t-refund-tenders": {
+    "title": "Refund to the tenders",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-refunds-and-rain-checks--a-refund-goes-back-to-the-tenders",
+    "at": "[data-seat-refund]"
+  },
+  "r-t-no-order": {
+    "title": "No order with that number",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-12-·-order-lookup-tablet--a-number-with-no-order"
+  },
+  "r-t-nothing-refund": {
+    "title": "Nothing paid, nothing to refund",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-refunds-and-rain-checks--nothing-paid-nothing-to-refund"
+  },
+  "r-t-manager": {
+    "title": "A refund asks a manager",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-refunds-and-rain-checks--a-refund-asks-a-manager",
+    "at": "[data-manager-pin]"
+  },
+  "r-t-void-manager": {
+    "title": "Clearing an order asks a manager",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-refunds-and-rain-checks--clearing-an-order-asks-a-manager",
+    "at": "[data-needs-manager]"
+  },
+  "r-t-giftcards": {
+    "title": "Gift cards",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/gift-cards"
+  },
+  "r-t-gc-sell": {
+    "title": "Sell a gift card",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-14-·-gift-cards-tablet--selling-a-card"
+  },
+  "r-t-gc-part": {
+    "title": "Part-pay with a gift card",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-14-·-gift-cards-tablet--a-part-payment-with-a-beer-on-it"
+  },
+  "r-t-gc-spent": {
+    "title": "A spent card cannot pay",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-14-·-gift-cards-tablet--a-spent-card-cannot-pay"
+  },
+  "r-p-empty": {
+    "title": "Register",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-1-·-register-order--empty-register"
+  },
+  "r-p-category": {
+    "title": "A category",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-1-·-register-order--category-items"
+  },
+  "r-p-order": {
+    "title": "The order",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-1-·-register-order--order-retail"
+  },
+  "r-p-checkout": {
+    "title": "Checkout",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--checkout"
+  },
+  "r-p-reader-card": {
+    "title": "Card reader",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--reader-card"
+  },
+  "r-p-reader-cash": {
+    "title": "Cash",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--reader-cash"
+  },
+  "r-p-complete": {
+    "title": "Paid",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--payment-complete"
+  },
+  "r-p-reader-gc": {
+    "title": "Gift certificate",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--reader-gift-cert"
+  },
+  "c-t-rate": {
+    "title": "Rate editor",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet?res=p46&rate=0"
+  },
+  "c-t-punch-bucket": {
+    "title": "A punch pays for the bucket",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-credits-as-tenders--a-punch-pays-for-the-bucket",
+    "when": "document.querySelector('[data-credit-after]')?.textContent === '6 punches'"
+  },
+  "c-t-pack-instructor": {
+    "title": "A pack pays only its instructor",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-credits-as-tenders--a-pack-pays-only-its-instructor"
+  },
+  "c-t-lesson-length": {
+    "title": "A lesson credit pays its length",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-credits-as-tenders--a-lesson-credit-pays-its-length"
+  },
+  "c-t-rounds-not-rides": {
+    "title": "Rounds, not rides",
+    "device": "tablet",
+    "story": "weston-edits-17-·-punch-cards-tablet--rounds-not-rides"
+  },
+  "c-t-other-card": {
+    "title": "Another customer's card",
+    "device": "tablet",
+    "story": "weston-edits-17-·-punch-cards-tablet--another-customers-card"
+  },
+  "c-t-expired": {
+    "title": "Expired credits",
+    "device": "tablet",
+    "story": "prototypes-tablet-gift-cards-credits-from-buck--a-records-credits"
+  },
+  "c-t-attach-first": {
+    "title": "Attach the customer first",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-credits-as-tenders--attach-the-customer-first"
+  },
+  "c-t-raincheck-issue": {
+    "title": "Issue a rain check",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/register?booking=p43&modal=action&do=raincheck"
+  },
+  "c-t-raincheck-flow": {
+    "title": "Rain check issued, then spent",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-refunds-and-rain-checks--a-rain-check-issued-then-spent"
+  },
+  "c-t-raincheck-keyed": {
+    "title": "A rain check pays tee times",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-credits-as-tenders--a-rain-check-is-keyed-and-pays-tee-times"
+  },
+  "c-t-guest-first": {
+    "title": "A walk-in guest is added first",
+    "device": "tablet",
+    "story": "prototypes-tablet-pro-shop-refunds-and-rain-checks--a-walk-in-guest-is-added-first",
+    "when": "document.querySelector('[data-new-phone] input')?.value === '(555) 010-7788'"
+  },
+  "c-t-customer": {
+    "title": "Customer record",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/customers?cid=458380"
+  },
+  "c-t-house": {
+    "title": "Charge a house account",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-11-·-customer-search-tablet--charging-a-house-account",
+    "at": "[data-balance-after]"
+  },
+  "c-t-only-members": {
+    "title": "Only members have an account",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-11-·-customer-search-tablet--only-members-have-an-account"
+  },
+  "c-t-account-on-account": {
+    "title": "An account payment cannot go on an account",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-11-·-customer-search-tablet--an-account-payment-cannot-go-on-an-account"
+  },
+  "c-t-expired-card": {
+    "title": "No card, or an expired one",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-11-·-customer-search-tablet--no-card-or-an-expired-one"
+  },
+  "c-p-punch-own": {
+    "title": "Their own punch card",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-17-·-punch-cards-mobile--their-own-card"
+  },
+  "c-p-punch-applied": {
+    "title": "Punch applied",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-17-·-punch-cards-mobile--applied"
+  },
+  "c-p-punch-spent": {
+    "title": "Spent at check-in",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/weston-edits-17-·-punch-cards-mobile--spent-at-check-in"
+  },
+  "c-p-member": {
+    "title": "Member charge",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-5-·-payment--checkout-member"
+  },
+  "c-p-raincheck": {
+    "title": "Issue a rain check",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/mobile-screens-3-·-booking-check-in--rain-check"
+  },
+  "f-p-floor": {
+    "title": "Dining room",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tables-floor-on-the-handheld--the-dining-room"
+  },
+  "f-p-seat": {
+    "title": "Seat a walk-in",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tables-floor-on-the-handheld--seat-a-walk-in"
+  },
+  "f-p-tab": {
+    "title": "A tab by seat",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--a-tab-by-seat"
+  },
+  "f-p-menu": {
+    "title": "The menu",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--the-menu"
+  },
+  "f-p-dish": {
+    "title": "The dish",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--the-dish-dialog"
+  },
+  "f-p-add-mod": {
+    "title": "Added with modifiers",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--add-an-item-with-modifiers"
+  },
+  "f-p-send": {
+    "title": "Send to kitchen",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--send-to-kitchen"
+  },
+  "f-p-pay": {
+    "title": "Pay the tab",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--pay-a-tab"
+  },
+  "f-p-sent-locked": {
+    "title": "A sent line is locked",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--a-sent-line-is-locked"
+  },
+  "f-p-busy": {
+    "title": "Pay refused while the register is busy",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tabs-tabs-on-the-handheld--pay-refused-while-the-register-is-busy"
+  },
+  "f-p-menu-off": {
+    "title": "A menu that is not running",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-quick-order-counter-on-the-handheld--a-menu-that-is-not-running"
+  },
+  "f-p-held-table": {
+    "title": "A walk-in on a held table",
+    "device": "phone",
+    "url": "/mobile/?edition=alt&venue=eighteen&device=quest-handheld#/prototypes-mobile-tables-floor-on-the-handheld--a-walk-in-on-a-held-table"
+  },
+  "f-t-tables": {
+    "title": "Tables",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tables"
+  },
+  "f-t-tab": {
+    "title": "A tab, half sent",
+    "device": "tablet",
+    "url": "/?edition=alt&venue=eighteen&device=clover-mini#/tabs?tab=T-1002"
+  },
+  "f-t-send": {
+    "title": "Send locks what went",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-6-·-tabs-tablet--send-to-kitchen-locks-what-went"
+  },
+  "f-t-pay": {
+    "title": "Pay hands over to the register",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-6-·-tabs-tablet--pay-hands-over-to-the-register"
+  },
+  "f-t-required": {
+    "title": "A required group blocks",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-6-·-tabs-tablet--a-required-group-blocks"
+  },
+  "f-t-allergy": {
+    "title": "An allergy is flagged",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-6-·-tabs-tablet--an-allergy-is-flagged"
+  },
+  "f-t-void": {
+    "title": "Voiding a sent dish",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-6-·-tabs-tablet--voiding-a-sent-dish"
+  },
+  "f-t-busy": {
+    "title": "Pay refused while the register is busy",
+    "device": "tablet",
+    "story": "v1-→-v2-migration-7-·-tables-tablet--pay-is-refused-while-the-register-is-busy"
+  }
+}

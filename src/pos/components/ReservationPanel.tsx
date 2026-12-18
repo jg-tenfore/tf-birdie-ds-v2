@@ -1,5 +1,5 @@
 import { pricingOf } from '../state/checkout';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, ButtonBase, Dialog, Tab, Tabs, Typography } from '@mui/material';
 import { keyframes } from '@mui/material/styles';
 import { elevation, md3, noteColors, reservationPanel } from '../../theme/tokens';
@@ -20,7 +20,7 @@ import { orderSeatsOf, railBesidePanel } from '../state/order-seats';
 import { BookingMemberDot, Icon, PayBadge } from './primitives';
 import { Stack } from './Stack';
 import { seatRecord } from '../logic/seat-pricing';
-import { useV1V2 } from '../edition';
+import { useAlt, useV1V2 } from '../edition';
 import { useLeftPanelWidth } from '../device-context';
 import { WalkInTimePicker } from './WalkInTimePicker';
 import { isFreshWalkIn } from '../logic/walk-in';
@@ -196,6 +196,10 @@ export function ReservationContent({
   const close = () => dispatch({ type: 'closeReservation' });
   const v1v2 = useV1V2();
   const booker = seatRecord(b, 0, state.customerEdits);
+  // Alt: on a tall panel each player gets an expanded detail line (see `useRoomyBody`).
+  const alt = useAlt();
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  const roomy = useRoomyBody(alt ? body : null);
 
   return (
     <>
@@ -289,9 +293,9 @@ export function ReservationContent({
       </Box>
 
       {/* ── Body ── */}
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: '14px 16px' }}>
+      <Box ref={setBody} data-roomy={alt ? String(roomy) : undefined} sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: '14px 16px' }}>
         {tab === 'players' && <LeagueWayIn booking={b} />}
-        {tab === 'players' && (v1v2 ? <PlayerRowsV2 booking={b} /> : <PlayerRows booking={b} />)}
+        {tab === 'players' && (v1v2 ? <PlayerRowsV2 booking={b} detail={roomy} /> : <PlayerRows booking={b} />)}
         {tab === 'financial' && <BookingFinancial booking={b} />}
         {tab === 'notes' && <BookingNotes key={b.id} booking={b} />}
         {tab === 'activity' && <BookingActivity booking={b} />}
@@ -300,6 +304,34 @@ export function ReservationContent({
       <CheckInFooter booking={b} />
     </>
   );
+}
+
+/**
+ * The body height from which Alt shows each player's expanded detail line.
+ *
+ * Decided by the room the panel actually has, not by which device it is: the large display's body
+ * is ~850px tall, the Clover Mini's ~575 and the 1366×840 design canvas's ~615, so the cards stay
+ * compact on the two smaller frames and open up on the tall one. Weston, Dec 17, on the large
+ * display: "we could take up more space with these."
+ */
+export const ROOMY_BODY_MIN_HEIGHT = 720;
+
+/** True while `el` is at least {@link ROOMY_BODY_MIN_HEIGHT} tall. `null` → false. */
+function useRoomyBody(el: HTMLElement | null): boolean {
+  const [roomy, setRoomy] = useState(false);
+  useEffect(() => {
+    if (!el) {
+      setRoomy(false);
+      return;
+    }
+    const measure = () => setRoomy(el.clientHeight >= ROOMY_BODY_MIN_HEIGHT);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return roomy;
 }
 
 // ─── Footer ─────────────────────────────────────────────────────────────────

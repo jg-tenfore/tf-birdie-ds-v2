@@ -242,3 +242,18 @@ export const reservationPanel = {
   /** A player whose holes, fee or transport differ from the booking's. */
   adjusted: { bg: '#fffbeb', border: '#fde68a', text: '#92400e' },
 } as const;
+
+/**
+ * Alt (Dec 17): the club's register colors — calm, mid-tone hues that read as a small dot on a
+ * white tile, never as a full block. The same palette the Dec 15 review ("Justin's proposal",
+ * club categories) offered; Weston chose the dot over the tint on Dec 17. Keyed by the register
+ * group that wears it (`src/pos/alt/register/register-groups.ts`).
+ */
+export const registerGroupColors = {
+  favorites: '#c9a019',
+  golf: '#2e9e62',
+  golfShop: '#c0453b',
+  snackBar: '#1b9488',
+  highSpeed: '#5b5fc7',
+  combos: '#dc7633',
+} as const;

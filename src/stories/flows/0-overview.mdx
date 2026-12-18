@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Code, DocButton, DocPage, DocTable, Grid, NavCard, P, Pill, Section, altPrototype } from '../docs-kit/docs-kit';
+import { AREAS, EDGE_CASES, FLOWS } from './flow-journeys';
+
+<Meta title="Prototypes/Alt/Flows/Overview" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Prototypes · Alt · Flows"
+  title="Every flow, on the tablet and the phone, with its edge cases."
+  pills={<><Pill tone="brand">4 areas</Pill><Pill>{Object.values(FLOWS).reduce((n, f) => n + f.tablet.length, 0)} flows</Pill><Pill>{Object.values(EDGE_CASES).reduce((n, e) => n + e.length, 0)} edge cases</Pill><Pill tone="amber">Edge cases in amber</Pill></>}
+  actions={<><DocButton href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton><DocButton variant="secondary" to="prototypes-alt-version-log--overview">Alt version log</DocButton></>}
+>
+  One page per area. Each has a map of the flows on the tablet, a separate map on the phone, and a table of edge cases with where to see each one. The maps are made of real Alt screens: amber ones are edge cases, dashed ones aren't in the prototype yet.
+</Banner>
+
+<Section title="The areas">
+<Grid cols={2}>
+  <NavCard eyebrow="G1–G3" title={AREAS.golf.name} to="prototypes-alt-flows-golf-at-the-counter--overview" cta="See the maps">{AREAS.golf.summary}</NavCard>
+  <NavCard eyebrow="R1–R5" title={AREAS.register.name} to="prototypes-alt-flows-register-sales--overview" cta="See the maps">{AREAS.register.summary}</NavCard>
+  <NavCard eyebrow="C1–C3" title={AREAS.credits.name} to="prototypes-alt-flows-credits-and-accounts--overview" cta="See the maps">{AREAS.credits.summary}</NavCard>
+  <NavCard eyebrow="F1" title={AREAS.food.name} to="prototypes-alt-flows-food-and-drink-on-the-handheld--overview" cta="See the maps">{AREAS.food.summary}</NavCard>
+</Grid>
+</Section>
+
+<Section title="Every flow" intro="The same id on both devices, so the two maps read side by side.">
+<DocTable
+  columns={['', 'Flow', 'What happens', 'Edge cases']}
+  widths={[56, 230, undefined, 100]}
+  rows={Object.entries(FLOWS).flatMap(([area, f]) => f.tablet.map((j) => [<strong>{j.id}</strong>, j.name, j.summary, EDGE_CASES[area].filter((e) => e.flow === j.id).length]))}
+/>
+</Section>
+
+<Section title="How the edge cases were chosen">
+<P>From what changes what's on screen, the same way JackRabbit's kiosk flows were built: missing customer data, limits and quantities, sold out, already done or nothing to do, input checks, club settings, the wrong path, plus two every payment needs: <strong>card declined</strong> and <strong>offline</strong>. Neither is in the prototype yet (the reader always approves), so they sit on the maps as placeholders until they're designed.</P>
+</Section>
+
+<Section title="Updating the screenshots">
+<P>With the prototype on port 5185 and Storybook on 6035, run <Code>node scripts/capture-flows.mjs</Code> (or name keys to redo a few). It reads <Code>src/stories/flows/flow-shots.json</Code> and writes <Code>.storybook/static/docs/flows/</Code>. The flows themselves are <Code>src/stories/flows/flow-journeys.ts</Code>.</P>
+</Section>
+
+</DocPage>

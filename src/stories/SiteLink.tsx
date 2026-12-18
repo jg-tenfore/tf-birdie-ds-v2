@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { elevation, fontFamily, md3, radius } from '../theme/tokens';
-import { ARCHIVED_EDITION, CURRENT_EDITION } from '../pos/edition';
+import { ALT_EDITION, ARCHIVED_EDITION, CURRENT_EDITION } from '../pos/edition';
 import type { Edition } from '../pos/edition';
 import type { VenueId } from '../pos/data/venues';
 
@@ -43,6 +43,22 @@ export const SURFACES = {
     label: 'Phone · current',
     detail:
       'The phone with Weston’s edits — every phone story as a live, linked screen, plus a free-running app. Opens on the Quest handheld.',
+  },
+  'alt-tablet': {
+    dir: 'alt/prototype',
+    app: 'tablet',
+    edition: ALT_EDITION,
+    venue: 'eighteen',
+    label: 'Tablet · Alt',
+    detail: 'Alt, forked Dec 17 from the current tablet: the next direction, tried beside the current Birdie without touching it.',
+  },
+  'alt-mobile': {
+    dir: 'alt/mobile',
+    app: 'mobile',
+    edition: ALT_EDITION,
+    venue: 'eighteen',
+    label: 'Phone · Alt',
+    detail: 'Alt on the handheld: the same fork as the Alt tablet.',
   },
   'archive-tablet': {
     dir: 'archive/prototype',

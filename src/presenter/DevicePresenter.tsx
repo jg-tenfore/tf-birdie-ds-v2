@@ -7,7 +7,9 @@ import { elevation, fontFamily, md3, radius } from '../theme/tokens';
 import { Stack } from '../pos/components/Stack';
 import { device, formatSize, groupedDevices, isDeviceId } from '../pos/devices';
 import type { DeviceForm, DeviceId } from '../pos/devices';
-import { STORAGE_KEYS } from './device-choice';
+import { COURSE_TYPES, STORAGE_KEYS, currentVenue, withVenueParam } from './device-choice';
+import { ALT_EDITION, CURRENT_EDITION, EDITION_LABEL, buildEdition } from '../pos/edition';
+import { buildVenue, isVenueId } from '../pos/data/venues';
 
 /**
  * The presenter's device panel — a small floating card over either prototype.
@@ -17,11 +19,30 @@ import { STORAGE_KEYS } from './device-choice';
  * Collapsed (the default) it is one pill naming the device; open, it has the device dropdown,
  * **Fit to window**, and a readout of what is being simulated.
  *
+ * In Alt it has a second dropdown, the **type of course** (18 holes, 27 holes, 9 holes), so one
+ * link shows the same prototype on each. Picking one reloads on that course (`withVenueParam`),
+ * on the same screen. The pill names the course too.
+ *
  * The dropdown is a native `<select>` with `<optgroup>`s on purpose: it portals nowhere, so it
  * keeps working while one of the app's own dialogs (and its focus trap) is open.
  */
 
 const PANEL_W = 300;
+
+/** Both dropdowns: native selects, styled alike. */
+const selectSx = {
+  height: 36,
+  px: 1,
+  borderRadius: `${radius.sm}px`,
+  border: `1.5px solid ${md3.outline}`,
+  bgcolor: '#fff',
+  fontFamily,
+  fontSize: 13,
+  fontWeight: 600,
+  color: md3.onSurface,
+  cursor: 'pointer',
+  '&:focus-visible': { outline: `2px solid ${md3.primary}`, outlineOffset: 1 },
+} as const;
 
 function readOpen(): boolean {
   try {
@@ -67,6 +88,19 @@ export function DevicePresenter({
 }) {
   const [open, setOpen] = useState(readOpen);
   const profile = device(deviceId);
+  // Which prototype version this is, on the collapsed pill too — but only when it isn't the
+  // current Birdie, so the everyday view stays as it was.
+  const edition = buildEdition();
+  const version = edition === CURRENT_EDITION[form === 'handheld' ? 'mobile' : 'tablet'] ? null : EDITION_LABEL[edition];
+  // Alt: which course the page is on, and the switch between them.
+  const courses = edition === ALT_EDITION;
+  const venueId = currentVenue(window.location.search, window.location.hash, buildVenue(), isVenueId);
+  const course = COURSE_TYPES.find((c) => c.venue === venueId);
+  const pickCourse = (e: ChangeEvent<HTMLSelectElement>) => {
+    const v = e.target.value;
+    if (!isVenueId(v) || v === venueId) return;
+    window.location.assign(withVenueParam(window.location.href, v));
+  };
   const toggle = () => {
     setOpen((v) => {
       try {
@@ -124,9 +158,19 @@ export function DevicePresenter({
               '&:hover': { bgcolor: '#fff' },
             }}
           >
+            {version && (
+              <Box component="span" sx={{ px: 0.75, py: 0.125, borderRadius: `${radius.sm}px`, bgcolor: md3.primaryContainer, color: md3.onPrimaryContainer, fontWeight: 800, fontSize: 12 }}>
+                {version}
+              </Box>
+            )}
             <Box component="span" sx={{ color: md3.primary, fontWeight: 800 }}>
               {profile.shortLabel}
             </Box>
+            {courses && course && (
+              <Box component="span" data-presenter-course={course.venue} sx={{ fontWeight: 800 }}>
+                {course.short}
+              </Box>
+            )}
             <Box component="span" sx={{ color: md3.onSurfaceVariant, fontWeight: 500 }}>
               {formatSize(profile.viewport)} · {profile.aspect}
               {scale < 0.999 ? ` · ${pct}%` : ''}
@@ -160,19 +204,7 @@ export function DevicePresenter({
             aria-label="Device"
             value={deviceId}
             onChange={pick}
-            sx={{
-              height: 36,
-              px: 1,
-              borderRadius: `${radius.sm}px`,
-              border: `1.5px solid ${md3.outline}`,
-              bgcolor: '#fff',
-              fontFamily,
-              fontSize: 13,
-              fontWeight: 600,
-              color: md3.onSurface,
-              cursor: 'pointer',
-              '&:focus-visible': { outline: `2px solid ${md3.primary}`, outlineOffset: 1 },
-            }}
+            sx={selectSx}
           >
             {groupedDevices().map((g) => (
               <optgroup key={g.group} label={g.label}>
@@ -186,6 +218,26 @@ export function DevicePresenter({
             ))}
           </Box>
 
+          {courses && (
+            <>
+              <Typography sx={{ fontSize: 13, fontWeight: 800, letterSpacing: '.02em', mt: 0.25 }}>Course</Typography>
+              <Box
+                component="select"
+                aria-label="Course"
+                data-presenter-course-select
+                value={venueId}
+                onChange={pickCourse}
+                sx={selectSx}
+              >
+                {COURSE_TYPES.map((c) => (
+                  <option key={c.venue} value={c.venue}>
+                    {c.label}
+                  </option>
+                ))}
+              </Box>
+            </>
+          )}
+
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
             <Row
               label="Hardware"
@@ -196,6 +248,7 @@ export function DevicePresenter({
               }
             />
             <Row label="Aspect ratio" value={profile.aspect} />
+            <Row label="Prototype version" value={EDITION_LABEL[buildEdition()]} />
             <Row
               label="Simulated viewport"
               value={`${formatSize(profile.viewport)}${profile.pixelRatio > 1 ? ` @${profile.pixelRatio}×` : ''}`}

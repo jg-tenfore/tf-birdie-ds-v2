@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isVenueId } from '../pos/data/venues';
-import { currentVenue, initialDevice, otherAppHref, pairedEdition, presenterHidden, withDeviceParam } from './device-choice';
+import { currentVenue, initialDevice, otherAppHref, pairedEdition, presenterHidden, withDeviceParam, COURSE_TYPES, withVenueParam } from './device-choice';
 
 /**
  * The prototype's device picker keeps its choice in the URL and local storage and moves
@@ -54,6 +54,8 @@ describe('otherAppHref', () => {
     expect(pairedEdition('weston', 'tablet')).toBe('v1v2');
     expect(pairedEdition('weston', 'handheld')).toBe('v1v2');
     expect(pairedEdition('base', 'handheld')).toBe('base');
+    expect(pairedEdition('alt', 'handheld')).toBe('alt');
+    expect(pairedEdition('alt', 'tablet')).toBe('alt');
   });
 
   it('in dev, goes to the other path on the one server', () => {
@@ -72,5 +74,24 @@ describe('otherAppHref', () => {
     expect(
       otherAppHref({ target: 'tablet', deviceId: 'large-display', search: '?edition=weston', edition: 'weston', venue: 'eighteen', dev: false }),
     ).toBe('../prototype/?edition=v1v2&venue=eighteen&device=large-display');
+  });
+});
+
+describe('withVenueParam', () => {
+  it('sets the course in the query and keeps the screen', () => {
+    expect(withVenueParam('http://localhost:5185/?edition=alt&venue=eighteen&device=clover-mini#/tee-sheet', 'three-nines')).toBe(
+      'http://localhost:5185/?edition=alt&venue=three-nines&device=clover-mini#/tee-sheet',
+    );
+  });
+
+  it('drops a venue in the hash, which would win, and keeps the rest of it', () => {
+    expect(withVenueParam('http://x/?edition=alt#/register/Keypad?venue=nine&panel=collapsed', 'eighteen')).toBe(
+      'http://x/?edition=alt&venue=eighteen#/register/Keypad?panel=collapsed',
+    );
+    expect(withVenueParam('http://x/#/tee-sheet?venue=nine', 'eighteen')).toBe('http://x/?venue=eighteen#/tee-sheet');
+  });
+
+  it('lists every venue once', () => {
+    expect(COURSE_TYPES.map((c) => c.venue).sort()).toEqual(['eighteen', 'nine', 'three-nines']);
   });
 });

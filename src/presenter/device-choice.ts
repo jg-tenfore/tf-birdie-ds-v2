@@ -1,6 +1,6 @@
 import { DEFAULT_DEVICE, device, isDeviceId } from '../pos/devices';
 import type { DeviceForm, DeviceId } from '../pos/devices';
-import { ARCHIVED_EDITION, CURRENT_EDITION } from '../pos/edition';
+import { ALT_EDITION, ARCHIVED_EDITION, CURRENT_EDITION } from '../pos/edition';
 import type { Edition } from '../pos/edition';
 import type { VenueId } from '../pos/data/venues';
 
@@ -50,6 +50,36 @@ export function withDeviceParam(href: string, id: DeviceId): string {
 }
 
 /**
+ * Alt (Dec 17): the type of course, the presenter's second dropdown. Each is one of the venues the
+ * prototype already runs on (`venues.ts`), named by what it is rather than by the club, so a
+ * demo can flip the same build between an 18 and a 27-hole course.
+ */
+export const COURSE_TYPES: readonly { venue: VenueId; label: string; short: string }[] = [
+  { venue: 'eighteen', label: '18 holes · front and back nines', short: '18 holes' },
+  { venue: 'three-nines', label: '27 holes · three nines', short: '27 holes' },
+  { venue: 'nine', label: '9 holes · one nine', short: '9 holes' },
+];
+
+/**
+ * The same page on another course: `?venue=` set, the screen in the hash kept. The venue is fixed
+ * at load (`main.tsx`), so this is a link to reload on, not a state change. A `venue` in the hash
+ * would win over the query's, so it goes.
+ */
+export function withVenueParam(href: string, venue: VenueId): string {
+  const url = new URL(href);
+  url.searchParams.set('venue', venue);
+  const hash = url.hash;
+  const at = hash.indexOf('?');
+  if (at >= 0) {
+    const q = new URLSearchParams(hash.slice(at + 1));
+    q.delete('venue');
+    const rest = q.toString();
+    url.hash = `${hash.slice(1, at)}${rest ? `?${rest}` : ''}`;
+  }
+  return url.toString();
+}
+
+/**
  * The club a page is showing: the hash's `?venue=` (the tablet's deep links carry it there),
  * then the query's (the phone's, and the redirects from the old per-club paths), then the
  * build's own.
@@ -70,6 +100,8 @@ export function currentVenue(search: string, hash: string, fallback: VenueId, is
  */
 export function pairedEdition(edition: Edition, target: DeviceForm): Edition {
   if (edition === ARCHIVED_EDITION) return ARCHIVED_EDITION;
+  // Alt is its own line on both devices: switching device keeps you in Alt.
+  if (edition === ALT_EDITION) return ALT_EDITION;
   return target === 'tablet' ? CURRENT_EDITION.tablet : CURRENT_EDITION.mobile;
 }
 

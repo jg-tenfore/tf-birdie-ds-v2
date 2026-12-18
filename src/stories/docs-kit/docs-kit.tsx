@@ -36,6 +36,7 @@ import { addons } from 'storybook/preview-api';
 import { SELECT_STORY } from 'storybook/internal/core-events';
 import { fontFamily, md3, radius } from '../../theme/tokens';
 import { surfaceUrl } from '../SiteLink';
+import type { VenueId } from '../../pos/data/venues';
 import { HandheldFrame, TerminalFrame } from './frames';
 import type { FrameSize } from './frames';
 
@@ -183,6 +184,10 @@ export const tabletPrototype = (hash = '#/register') => surfaceUrl('current-tabl
  * them: `#/<story id>`); empty opens the free-running app on the Tee Sheet.
  */
 export const mobilePrototype = (route = '') => surfaceUrl('current-mobile', route ? `#/${encodeURI(route)}` : '');
+
+/** Alt, the fork run beside the current Birdie (`/alt/prototype/`, `/alt/mobile/`). */
+export const altPrototype = (app: 'tablet' | 'mobile', path = '', venue?: VenueId) =>
+  surfaceUrl(app === 'tablet' ? 'alt-tablet' : 'alt-mobile', path, venue);
 
 /** The original port, kept running under `/archive/`. */
 export const archivePrototype = (app: 'tablet' | 'mobile', path = '') => surfaceUrl(app === 'tablet' ? 'archive-tablet' : 'archive-mobile', path);

@@ -18,13 +18,15 @@ import type { CatalogItem } from '../types';
 import { EmptyState, Icon, SectionLabel } from './primitives';
 import { Stack } from './Stack';
 import { useStartWalkIn } from './use-start-walk-in';
-import { useV1V2 } from '../edition';
+import { useAlt, useV1V2 } from '../edition';
 import { useTabletFrameClass, useTileColumns } from '../device-context';
 import { COMBOS_CATEGORY } from '../data/combos';
 import { ComboGrid, RegisterCategoryRow } from './RegisterExtras';
 import { CategoryButton } from './CategoryButton';
 import { isStocked } from '../data/stock';
 import { stockBadge, stockLevel } from '../logic/stock-levels';
+import { CategoryLayoutSwitch, RegisterCategories } from '../alt/register/RegisterCategories';
+import { useCategoryLayout } from '../alt/register/category-layout';
 
 /**
  * The POS catalog: search, colored category buttons, and the item grid.
@@ -40,6 +42,9 @@ export function PosView() {
   const hasCheckIn = state.cart.some((i) => i.isCheckIn);
   const walkIn = useStartWalkIn();
   const v1v2 = useV1V2();
+  // Alt (Dec 17): categories always on screen, as a side rail or top pills (`../alt/register`).
+  const alt = useAlt();
+  const [catsLayout, setCatsLayout] = useCategoryLayout();
 
   /**
    * Route an item tap.
@@ -93,6 +98,35 @@ export function PosView() {
       />
     );
   };
+
+  // Alt: the register's own tile, white with the group's color as a dot instead of a wash.
+  const altTile = (item: CatalogItem, dot?: string) => {
+    const locked = isHoleLocked(item.n, holesLock);
+    return (
+      <ItemTile
+        key={item.n}
+        item={item}
+        image={itemImage(item.n)}
+        bg={locked ? md3.surfaceContainer : '#fff'}
+        border={md3.outlineVariant}
+        isModifier={false}
+        disabled={locked}
+        onClick={() => handleAdd(item)}
+        stockQty={isStocked(item.n) ? (state.stock[item.n] ?? 0) : undefined}
+        dot={locked ? undefined : dot}
+      />
+    );
+  };
+
+  if (alt) {
+    return (
+      <Stack sx={{ flex: 1, minWidth: 0, height: '100%' }}>
+        <PosTopBar layoutSwitch={<CategoryLayoutSwitch value={catsLayout} onChange={setCatsLayout} />} />
+        <SearchRow onPick={handleAdd} stock={state.stock} />
+        <RegisterCategories layout={catsLayout} renderTile={altTile} />
+      </Stack>
+    );
+  }
 
   return (
     <Stack sx={{ flex: 1, minWidth: 0, height: '100%' }}>
@@ -165,8 +199,11 @@ export function PosView() {
 
 // ─── Top bar ────────────────────────────────────────────────────────────────
 
-/** Registers label on the left, view switch and open-item on the right. */
-function PosTopBar() {
+/**
+ * Registers label on the left, view switch and open-item on the right. Alt adds the categories
+ * layout switch (`layoutSwitch`) before them.
+ */
+function PosTopBar({ layoutSwitch }: { layoutSwitch?: React.ReactNode } = {}) {
   const { state, dispatch } = usePos();
   const v1v2 = useV1V2();
   return (
@@ -188,6 +225,7 @@ function PosTopBar() {
         {v1v2 ? `${venue(state.venueId).name.split(' · ')[0]} · ${state.terminalSettings.hardware.name}` : venue(state.venueId).name}
       </Typography>
       <Stack direction="row" alignItems="center" gap={0.75}>
+        {layoutSwitch && <Box sx={{ mr: 1 }}>{layoutSwitch}</Box>}
         <SwitchButton
           icon="add_circle"
           onClick={() => dispatch({ type: 'openModal', modal: { kind: 'openItem' } })}
@@ -384,6 +422,17 @@ export function hexRgba(hex: string, a: number): string {
   return `rgba(${r},${g},${b},${a})`;
 }
 
+/**
+ * A round already on the order locks the hole count, so mixed 9/18 rates on one tee time are
+ * impossible rather than merely discouraged.
+ */
+function isHoleLocked(name: string, holesLock: '9H' | '18H' | null): boolean {
+  if (!holesLock || !CHECK_IN_ITEMS.has(name)) return false;
+  if (holesLock === '9H' && name.includes('18')) return true;
+  if (holesLock === '18H' && name.includes('9')) return true;
+  return false;
+}
+
 function ItemGrid({
   categoryName,
   holesLock,
@@ -474,6 +523,7 @@ function ItemTile({
   disabled,
   onClick,
   stockQty,
+  dot,
 }: {
   item: CatalogItem;
   image?: string;
@@ -488,6 +538,8 @@ function ItemTile({
    * v1 had no stock at all and never blocked a sale, and the count may simply be behind the shelf.
    */
   stockQty?: number;
+  /** Alt (Dec 17): the item's group color, as a dot in the tile's corner. */
+  dot?: string;
 }) {
   const badge = stockQty == null ? null : stockBadge(stockQty);
   const priceLabel = item.isDiscount
@@ -565,6 +617,23 @@ function ItemTile({
         </Box>
       )}
       {badge && <StockBadge qty={stockQty!} sx={{ position: 'absolute', top: 5, right: 5, zIndex: 1 }} />}
+      {dot && (
+        <Box
+          component="span"
+          data-tile-dot={dot}
+          sx={{
+            position: 'absolute',
+            top: 7,
+            left: 7,
+            zIndex: 1,
+            width: 10,
+            height: 10,
+            borderRadius: 99,
+            bgcolor: dot,
+            boxShadow: '0 0 0 2px #fff',
+          }}
+        />
+      )}
       {isModifier && item.tag && (
         <Box
           component="span"
