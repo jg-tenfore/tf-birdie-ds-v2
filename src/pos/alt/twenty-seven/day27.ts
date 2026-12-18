@@ -15,6 +15,11 @@
  * - **The rotation in force at any time, per nine** (`phasesFor` / `phaseAt`), so the sheet can
  *   say "Turning to Valley until 9:52 AM" for whatever part of the day is on screen.
  *
+ * Dec 18: **every course, not only the 27.** The same model draws any number of nines from a
+ * `SheetLayout`: the three nines, the 18 (Front 9 turns to Back 9) and the 9 (an 18-hole round goes
+ * round twice, so a group comes back to the first tee 2 h 08 later). Functions take the layout last
+ * and default to the 27, so the 27's callers and tests read as before.
+ *
  * Pure functions only. Every name and number is invented, and the draw is seeded, so a setup and a
  * day always give the same sheet.
  */
@@ -31,11 +36,13 @@ import {
 
 export { NOW, TURN, NINE_ONLY_FROM, TODAY_SEED, WEEK };
 
-export type NineId = 'ponds' | 'valley' | 'rolling';
+/** A nine's id. Unique across every layout, so a name, an abbreviation and an accent each need only the id. */
+export type NineId = string;
+/** The 27's nines, in sheet order. */
 export const NINE_IDS: readonly NineId[] = ['ponds', 'valley', 'rolling'];
 
-export const NINE_NAME: Record<NineId, string> = { ponds: 'Ponds', valley: 'Valley', rolling: 'Rolling' };
-export const NINE_ABBR: Record<NineId, string> = { ponds: 'PON', valley: 'VAL', rolling: 'ROL' };
+export const NINE_NAME: Record<NineId, string> = { ponds: 'Ponds', valley: 'Valley', rolling: 'Rolling', front: 'Front 9', back: 'Back 9', loop: 'The Nine' };
+export const NINE_ABBR: Record<NineId, string> = { ponds: 'PON', valley: 'VAL', rolling: 'ROL', front: 'FRT', back: 'BCK', loop: 'NINE' };
 
 /** The first and last minute the sheet draws: 6:00 AM, or earlier if a nine starts earlier, to 7:00 PM. */
 export const DAY_END = 19 * 60;
@@ -52,6 +59,37 @@ export interface NineTimes {
 }
 export type TeeSetup = Record<NineId, NineTimes>;
 
+// ─── Layouts ──────────────────────────────────────────────────────────────
+
+export interface RotationDef {
+  from: NineId;
+  to: NineId;
+  /** First and last tee time on `from` whose 18s turn to `to`. `from === to`: they go round again. */
+  start: number;
+  end: number;
+}
+
+export interface BlockDef {
+  nine: NineId;
+  from: number;
+  to: number;
+  label: string;
+  kind: 'block' | 'league';
+}
+
+/** One club's sheet: its nines in order, its rotations, its blocks and its usual tee times. */
+export interface SheetLayout {
+  id: 'three-nines' | 'eighteen' | 'nine';
+  /** The toolbar's chip, e.g. `27 holes · 3 nines`. */
+  label: string;
+  nines: readonly NineId[];
+  rotations: readonly RotationDef[];
+  blocks: readonly BlockDef[];
+  nineOnlyFrom: number;
+  defaultSetup: TeeSetup;
+  presets: readonly { label: string; value: TeeSetup }[];
+}
+
 /** Weston's example: Ponds every 8 from 6:00, Valley every 10 from 6:00, Rolling every 8 from 6:30. */
 export const DEFAULT_SETUP: TeeSetup = {
   ponds: { interval: 8, first: 6 * 60 },
@@ -66,10 +104,77 @@ export const SAME_SETUP: TeeSetup = {
   rolling: { interval: 8, first: 6 * 60 },
 };
 
+const every = (nines: readonly NineId[], interval: number, first = 6 * 60): TeeSetup => Object.fromEntries(nines.map((n) => [n, { interval, first }]));
+
+/** The three nines: the Dec 15 review's rotations and blocks. */
+export const LAYOUT_27: SheetLayout = {
+  id: 'three-nines',
+  label: '27 holes · 3 nines',
+  nines: NINE_IDS,
+  rotations: ROTATIONS as RotationDef[],
+  blocks: BLOCKS.filter((b) => NINE_IDS.includes(b.course)).map((b) => ({ nine: b.course, from: b.from, to: b.to, label: b.label, kind: b.kind })),
+  nineOnlyFrom: NINE_ONLY_FROM,
+  defaultSetup: DEFAULT_SETUP,
+  presets: [
+    { label: '8 · 10 · 8', value: DEFAULT_SETUP },
+    { label: 'All 8 min', value: SAME_SETUP },
+  ],
+};
+
+/**
+ * The 18: the morning's 18s start on the Front and turn to the Back, which holds its tee times for
+ * them from 8 AM to 2 PM. Before that the Back sells 9s; from 3 PM both nines are 9 holes only.
+ */
+export const LAYOUT_18: SheetLayout = {
+  id: 'eighteen',
+  label: '18 holes · Front and Back',
+  nines: ['front', 'back'],
+  rotations: [{ from: 'front', to: 'back', start: 6 * 60, end: 11 * 60 + 52 }],
+  blocks: [
+    { nine: 'front', from: 12 * 60 + 56, to: 13 * 60 + 44, label: 'Outing · Lakeside Realty', kind: 'block' },
+    { nine: 'back', from: 16 * 60, to: 17 * 60 + 28, label: 'Tuesday men’s league', kind: 'league' },
+  ],
+  nineOnlyFrom: NINE_ONLY_FROM,
+  defaultSetup: { front: { interval: 8, first: 6 * 60 }, back: { interval: 10, first: 6 * 60 + 30 } },
+  presets: [
+    { label: '8 · 10', value: { front: { interval: 8, first: 6 * 60 }, back: { interval: 10, first: 6 * 60 + 30 } } },
+    { label: 'Both 8 min', value: every(['front', 'back'], 8) },
+  ],
+};
+
+/**
+ * The 9: an 18 goes round twice, so the first tee holds seats for the groups coming back to it.
+ * Two windows (early morning, late morning), so the morning's first tee times can still sell.
+ */
+export const LAYOUT_9: SheetLayout = {
+  id: 'nine',
+  label: '9 holes · round twice for 18',
+  nines: ['loop'],
+  rotations: [
+    { from: 'loop', to: 'loop', start: 6 * 60, end: 8 * 60 },
+    { from: 'loop', to: 'loop', start: 10 * 60 + 16, end: 12 * 60 },
+  ],
+  blocks: [{ nine: 'loop', from: 16 * 60, to: 17 * 60 + 28, label: 'Tuesday men’s league', kind: 'league' }],
+  nineOnlyFrom: NINE_ONLY_FROM,
+  defaultSetup: every(['loop'], 8),
+  presets: [
+    { label: '8 min', value: every(['loop'], 8) },
+    { label: '10 min', value: every(['loop'], 10) },
+  ],
+};
+
+export const LAYOUTS = { 'three-nines': LAYOUT_27, eighteen: LAYOUT_18, nine: LAYOUT_9 } as const;
+
+/** The layout for a club; anything unknown draws the 27. */
+export const layoutFor = (venueId: string): SheetLayout => LAYOUTS[venueId as SheetLayout['id']] ?? LAYOUT_27;
+
+/** True when a rotation's 18s come back to the nine they started on (a 9-hole course). */
+export const isLoop = (w: { from: NineId; to: NineId }) => w.from === w.to;
+
 /** First tee times the settings offer. */
 export const FIRST_OPTIONS = [330, 345, 360, 375, 390, 405, 420, 450, 480];
 
-export const dayStart = (setup: TeeSetup) => Math.min(6 * 60, ...NINE_IDS.map((n) => setup[n].first));
+export const dayStart = (setup: TeeSetup) => Math.min(6 * 60, ...Object.values(setup).map((n) => n.first));
 
 /** Every tee time on a nine, first to the last one before 7 PM. */
 export function teeTimes({ interval, first }: NineTimes): number[] {
@@ -102,16 +207,17 @@ export function parseClock(s: string): number | undefined {
 export const clock = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 
 /**
- * Reads `?intervals=8,10,8&starts=6:00,6:00,6:30` (Ponds, Valley, Rolling). Anything missing or
- * unreadable falls back to the default for that nine; intervals are held to 7–12 minutes and first
- * tee times to 5:30–8:00 AM, so a hand-typed link can't draw an impossible sheet.
+ * Reads `?intervals=8,10,8&starts=6:00,6:00,6:30` (the layout's nines in order: Ponds, Valley,
+ * Rolling on the 27). Anything missing or unreadable falls back to the default for that nine;
+ * intervals are held to 7–12 minutes and first tee times to 5:30–8:00 AM, so a hand-typed link
+ * can't draw an impossible sheet.
  */
-export function parseSetup(search: string, fallback: TeeSetup = DEFAULT_SETUP): TeeSetup {
+export function parseSetup(search: string, fallback: TeeSetup = DEFAULT_SETUP, nines: readonly NineId[] = Object.keys(fallback)): TeeSetup {
   const q = new URLSearchParams(search);
   const intervals = (q.get('intervals') ?? '').split(',');
   const starts = (q.get('starts') ?? '').split(',');
   const out = {} as TeeSetup;
-  NINE_IDS.forEach((n, i) => {
+  nines.forEach((n, i) => {
     const iv = Number.parseInt(intervals[i] ?? '', 10);
     const st = parseClock(starts[i] ?? '');
     out[n] = {
@@ -130,8 +236,8 @@ export const hasSetupParams = (search: string) => {
 /** The setup as the two query values a shared link carries. */
 export function setupParams(setup: TeeSetup): { intervals: string; starts: string } {
   return {
-    intervals: NINE_IDS.map((n) => setup[n].interval).join(','),
-    starts: NINE_IDS.map((n) => clock(setup[n].first)).join(','),
+    intervals: Object.values(setup).map((n) => n.interval).join(','),
+    starts: Object.values(setup).map((n) => clock(n.first)).join(','),
   };
 }
 
@@ -154,11 +260,10 @@ export interface RotationWindow {
   recvLast: number;
 }
 
-export function rotationWindows(setup: TeeSetup): RotationWindow[] {
+export function rotationWindows(setup: TeeSetup, layout: SheetLayout = LAYOUT_27): RotationWindow[] {
   const out: RotationWindow[] = [];
-  for (const r of ROTATIONS) {
-    const from = r.from as NineId;
-    const to = r.to as NineId;
+  for (const r of layout.rotations) {
+    const { from, to } = r;
     const sends = teeTimes(setup[from]).filter((t) => t >= r.start && t <= r.end);
     if (!sends.length) continue;
     const toTimes = teeTimes(setup[to]);
@@ -185,14 +290,14 @@ export interface Phase {
 }
 
 /** A nine's day, first tee time to 7 PM, as back-to-back phases. */
-export function phasesFor(nine: NineId, setup: TeeSetup, windows = rotationWindows(setup)): Phase[] {
+export function phasesFor(nine: NineId, setup: TeeSetup, windows = rotationWindows(setup), nineOnlyFrom = NINE_ONLY_FROM): Phase[] {
   const iv = setup[nine].interval;
   const marked: Phase[] = [];
   for (const w of windows) {
     if (w.from === nine) marked.push({ nine, kind: 'send', start: w.sendFirst, end: w.sendLast + iv, other: w.to, last: w.sendLast });
     if (w.to === nine) marked.push({ nine, kind: 'receive', start: w.recvFirst, end: w.recvLast + iv, other: w.from, last: w.recvLast });
   }
-  marked.push({ nine, kind: 'nineOnly', start: NINE_ONLY_FROM, end: DAY_END });
+  marked.push({ nine, kind: 'nineOnly', start: nineOnlyFrom, end: DAY_END });
   marked.sort((a, b) => a.start - b.start);
   const out: Phase[] = [];
   let at = setup[nine].first;
@@ -264,6 +369,7 @@ export interface Row27 {
 }
 
 export interface Day27 {
+  layout: SheetLayout;
   seed: number;
   setup: TeeSetup;
   windows: RotationWindow[];
@@ -306,20 +412,21 @@ function demand(time: number) {
   return 0.3;
 }
 
-export const blockAt = (nine: NineId, time: number) => BLOCKS.find((b) => b.course === nine && time >= b.from && time <= b.to);
+export const blockAt = (nine: NineId, time: number, layout: SheetLayout = LAYOUT_27) => layout.blocks.find((b) => b.nine === nine && time >= b.from && time <= b.to);
 
 const cache = new Map<string, Day27>();
 
-export function buildDay27(setup: TeeSetup = DEFAULT_SETUP, seed = TODAY_SEED): Day27 {
-  const key = `${seed}|${setupKey(setup)}`;
+export function buildDay27(setup: TeeSetup = DEFAULT_SETUP, seed = TODAY_SEED, layout: SheetLayout = LAYOUT_27): Day27 {
+  const key = `${layout.id}|${seed}|${setupKey(setup)}`;
+  const NINES = layout.nines;
   const hit = cache.get(key);
   if (hit) return hit;
 
   const rand = rng(seed * 7919);
   const bias = WEEK.find((w) => w.seed === seed)?.bias ?? 0;
   const pick = <T,>(a: readonly T[]) => a[Math.floor(rand() * a.length)];
-  const windows = rotationWindows(setup);
-  const times = Object.fromEntries(NINE_IDS.map((n) => [n, teeTimes(setup[n])])) as Record<NineId, number[]>;
+  const windows = rotationWindows(setup, layout);
+  const times = Object.fromEntries(NINES.map((n) => [n, teeTimes(setup[n])])) as Record<NineId, number[]>;
   const sendingAt = (nine: NineId, t: number) => windows.find((w) => w.from === nine && t >= w.sendFirst && t <= w.sendLast);
   const bandAt = (nine: NineId, t: number) => windows.find((w) => w.to === nine && t >= w.recvFirst && t <= w.recvLast);
 
@@ -331,14 +438,14 @@ export function buildDay27(setup: TeeSetup = DEFAULT_SETUP, seed = TODAY_SEED): 
 
   // Draw the day in clock order across the nines, so a rotation's crossovers fill its receiving
   // nine in the order the groups tee off.
-  const all = NINE_IDS.flatMap((n) => times[n].map((t) => ({ nine: n, t }))).sort((a, b) => a.t - b.t || NINE_IDS.indexOf(a.nine) - NINE_IDS.indexOf(b.nine));
+  const all = NINES.flatMap((n) => times[n].map((t) => ({ nine: n, t }))).sort((a, b) => a.t - b.t || NINES.indexOf(a.nine) - NINES.indexOf(b.nine));
   for (const { nine, t } of all) {
-    if (blockAt(nine, t) || bandAt(nine, t)) continue;
+    if (blockAt(nine, t, layout) || bandAt(nine, t)) continue;
     let seat = 0;
     const fill = Math.min(0.98, demand(t) + bias);
     while (seat < 4 && rand() < fill) {
       const players = Math.min(4 - seat, rand() < 0.55 ? 4 : rand() < 0.5 ? 2 : rand() < 0.5 ? 3 : 1);
-      const rot = t < NINE_ONLY_FROM ? sendingAt(nine, t) : undefined;
+      const rot = t < layout.nineOnlyFrom ? sendingAt(nine, t) : undefined;
       let holes: 9 | 18 = rot && rand() < 0.85 ? 18 : 9;
       let turnAt: number | undefined;
       if (holes === 18 && rot) {
@@ -390,11 +497,11 @@ export function buildDay27(setup: TeeSetup = DEFAULT_SETUP, seed = TODAY_SEED): 
     }
   }
 
-  const rowsByNine = { ponds: [], valley: [], rolling: [] } as Record<NineId, Row27[]>;
-  for (const nine of NINE_IDS) {
+  const rowsByNine = Object.fromEntries(NINES.map((n) => [n, [] as Row27[]])) as Record<NineId, Row27[]>;
+  for (const nine of NINES) {
     for (const t of times[nine]) {
       const seats: Seat27[] = Array.from({ length: 4 }, () => ({ state: 'open' as SeatState }));
-      const block = blockAt(nine, t);
+      const block = blockAt(nine, t, layout);
       const band = bandAt(nine, t);
       const send = sendingAt(nine, t);
       const row: Row27 = { nine, time: t, seats, band: band?.from, sending: send?.to };
@@ -402,9 +509,9 @@ export function buildDay27(setup: TeeSetup = DEFAULT_SETUP, seed = TODAY_SEED): 
         seats.forEach((s) => Object.assign(s, { state: block.kind, label: block.label }));
         row.block = { label: block.label, kind: block.kind };
       } else if (band) {
-        seats.forEach((s) => Object.assign(s, { state: 'hold', label: `Held for crossovers from ${NINE_NAME[band.from]}` }));
+        seats.forEach((s) => Object.assign(s, { state: 'hold', label: isLoop(band) ? 'Held for groups starting their second nine' : `Held for crossovers from ${NINE_NAME[band.from]}` }));
         for (const x of crossovers.filter((x) => x.nine === nine && x.time === t))
-          for (let i = 0; i < x.players; i++) seats[x.slot + i] = { state: 'crossover', label: `${x.name} · from ${NINE_NAME[x.fromNine]}` };
+          for (let i = 0; i < x.players; i++) seats[x.slot + i] = { state: 'crossover', label: x.fromNine === nine ? `${x.name} · second nine` : `${x.name} · from ${NINE_NAME[x.fromNine]}` };
       } else
         for (const b of bookings.filter((b) => b.nine === nine && b.time === t))
           for (let i = 0; i < b.players; i++) seats[b.slot + i] = { state: b.state, label: b.name };
@@ -412,8 +519,8 @@ export function buildDay27(setup: TeeSetup = DEFAULT_SETUP, seed = TODAY_SEED): 
     }
   }
 
-  const phases = Object.fromEntries(NINE_IDS.map((n) => [n, phasesFor(n, setup, windows)])) as Record<NineId, Phase[]>;
-  const day: Day27 = { seed, setup, windows, phases, bookings, crossovers, rowsByNine, squeezed };
+  const phases = Object.fromEntries(NINES.map((n) => [n, phasesFor(n, setup, windows, layout.nineOnlyFrom)])) as Record<NineId, Phase[]>;
+  const day: Day27 = { layout, seed, setup, windows, phases, bookings, crossovers, rowsByNine, squeezed };
   cache.set(key, day);
   return day;
 }
@@ -451,9 +558,9 @@ export function fmtSpan(a: number, b: number) {
 export function phaseLabel(p: Phase): string {
   switch (p.kind) {
     case 'send':
-      return `Turning to ${NINE_NAME[p.other!]} · until ${fmt(p.last!)}`;
+      return p.other === p.nine ? `18s go round again · until ${fmt(p.last!)}` : `Turning to ${NINE_NAME[p.other!]} · until ${fmt(p.last!)}`;
     case 'receive':
-      return `Crossovers from ${NINE_NAME[p.other!]} · ${fmtSpan(p.start, p.last!)}`;
+      return p.other === p.nine ? `Second nines · ${fmtSpan(p.start, p.last!)}` : `Crossovers from ${NINE_NAME[p.other!]} · ${fmtSpan(p.start, p.last!)}`;
     case 'nineOnly':
       return `9 holes only from ${fmt(p.start)}`;
     case 'open':
@@ -466,9 +573,9 @@ export function nextLabel(p: Phase | undefined): string | undefined {
   if (!p) return undefined;
   switch (p.kind) {
     case 'send':
-      return `Then from ${fmt(p.start)}: 18s turn to ${NINE_NAME[p.other!]}`;
+      return p.other === p.nine ? `Then from ${fmt(p.start)}: 18s go round again` : `Then from ${fmt(p.start)}: 18s turn to ${NINE_NAME[p.other!]}`;
     case 'receive':
-      return `Then from ${fmt(p.start)}: crossovers from ${NINE_NAME[p.other!]}`;
+      return p.other === p.nine ? `Then from ${fmt(p.start)}: second nines` : `Then from ${fmt(p.start)}: crossovers from ${NINE_NAME[p.other!]}`;
     case 'nineOnly':
       return `Then from ${fmt(p.start)}: 9 holes only`;
     case 'open':

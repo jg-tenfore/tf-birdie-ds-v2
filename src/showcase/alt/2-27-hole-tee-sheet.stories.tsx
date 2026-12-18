@@ -4,6 +4,7 @@ import { withEdition } from '../edition-decorator';
 import { Screen, atVenue } from '../pos/screen-helpers';
 import { DEFAULT_SETUP, SAME_SETUP, type TeeSetup } from '../../pos/alt/twenty-seven/day27';
 import { TwentySevenOptionsProvider } from '../../pos/alt/twenty-seven/options';
+import { DEFAULT_TEE_SHEET_SETTINGS } from '../../pos/data/courses';
 
 /**
  * Alt, Dec 17, 2026: **the 27-hole tee sheet**, from Weston's feedback on the Dec 15 review
@@ -22,8 +23,10 @@ import { TwentySevenOptionsProvider } from '../../pos/alt/twenty-seven/options';
  *   into the link: `?intervals=8,10,8&starts=6:00,6:00,6:30`.
  * - **At a glance** opens the heat-map rail (Dec 15, option A); tap a cell to jump the sheet there.
  *
- * Alt only, at the three-nines club: the current prototype and every other club keep the standard
- * tee sheet. Invented data on the Clover Mini.
+ * Dec 18: **At a glance is an extra on the core tee sheet, on every course.** A floating button at
+ * the bottom right turns this view on at any club, under the tee sheet's own toolbar (unchanged): the three nines, the 18 (Front 9 turns to Back 9) or the 9 (18s go round
+ * twice). Turn it off and the normal bookable sheet comes back. Alt only; `?glance=on` in a link.
+ * Invented data on the Clover Mini.
  */
 const meta = {
   title: 'Prototypes/Alt/27-hole tee sheet',
@@ -35,9 +38,11 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
+const glanceOn = { settings: { ...DEFAULT_TEE_SHEET_SETTINGS, glance: true } };
+
 const sheet27 = (setup: TeeSetup, startAt?: number) => (
   <TwentySevenOptionsProvider value={{ setup, startAt, railOpen: true }}>
-    <Screen initialState={atVenue('three-nines')} />
+    <Screen initialState={atVenue('three-nines', glanceOn)} />
   </TwentySevenOptionsProvider>
 );
 
@@ -83,5 +88,55 @@ export const SameIntervals: Story = {
     const top = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-row27="${id}"]`)!.style.top || getComputedStyle(canvasElement.querySelector<HTMLElement>(`[data-row27="${id}"]`)!).top;
     await expect(top('ponds-784')).toBe(top('valley-784'));
     await expect(top('valley-784')).toBe(top('rolling-784'));
+  },
+};
+
+/** At a glance on the 18 (Dec 18). The Front 9's morning 18s turn to the Back 9, which holds seats for them from 8 AM to 2 PM; each nine has its own tee times (8 and 10 minutes). */
+export const EighteenHoles: Story = {
+  name: '18 holes',
+  render: () => (
+    <TwentySevenOptionsProvider value={{ startAt: 9 * 60 }}>
+      <Screen initialState={atVenue('eighteen', glanceOn)} />
+    </TwentySevenOptionsProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(root(canvasElement)).toBeTruthy());
+    await expect(root(canvasElement).dataset.layout).toBe('eighteen');
+    await expect(root(canvasElement).dataset.setup).toBe('8,10|6:00,6:30');
+    await expect(phaseOf(canvasElement, 'front').dataset.phaseLabel).toBe('Turning to Back 9 · until 11:52 AM');
+    await expect(phaseOf(canvasElement, 'back').dataset.phaseLabel).toMatch(/^Crossovers from Front 9/);
+    await expect(canvasElement.querySelector('[data-rotation-card="front-back"]')).toBeTruthy();
+  },
+};
+
+/** At a glance on the 9 (Dec 18). An 18 goes round twice, so the first tee holds seats for the groups coming back to it, 2 h 08 later. */
+export const NineHoles: Story = {
+  name: '9 holes',
+  render: () => (
+    <TwentySevenOptionsProvider value={{ startAt: 8 * 60 + 30 }}>
+      <Screen initialState={atVenue('nine', glanceOn)} />
+    </TwentySevenOptionsProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(root(canvasElement)).toBeTruthy());
+    await expect(root(canvasElement).dataset.layout).toBe('nine');
+    await waitFor(() => expect(phaseOf(canvasElement, 'loop').dataset.phaseLabel).toMatch(/^Second nines/));
+    await expect(canvasElement.querySelectorAll('[data-col27]').length).toBe(1);
+  },
+};
+
+/** Turning At a glance off brings back the normal bookable sheet; the floating At a glance button at the bottom right turns it on again. The toolbar never changes. */
+export const TurnOff: Story = {
+  name: 'Turn it off',
+  render: () => <Screen initialState={atVenue('eighteen', glanceOn)} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(root(canvasElement)).toBeTruthy());
+    await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-glance-toggle]')!);
+    await waitFor(() => expect(canvasElement.querySelector('[data-twenty-seven]')).toBeNull());
+    await expect(canvasElement.querySelector('[data-tee-sheet-scroller]')).toBeTruthy();
+    // The toolbar is the same as before; the floating button at the bottom right turns it back on.
+    await expect(canvasElement.querySelector('[data-glance-toggle]')!.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-glance-toggle]')!);
+    await waitFor(() => expect(root(canvasElement)).toBeTruthy());
   },
 };

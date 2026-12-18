@@ -10,7 +10,14 @@ import type { NineId } from './day27';
  * so the color alone answers "whose group is this". Weston found the review's tints too faint to
  * read; here they are solid or striped, never a background wash on their own.
  */
-export const accent = (n: NineId) => courseById(n).accent;
+const OWN: Record<string, string> = {
+  // The 18 and the 9 (Dec 18) borrow the 27's teal and amber, so a Front 9 reads like Ponds and a
+  // crossover onto the Back 9 like one onto Valley.
+  front: courseById('ponds').accent,
+  back: courseById('valley').accent,
+  loop: courseById('ponds').accent,
+};
+export const accent = (n: NineId) => OWN[n] ?? courseById(n as 'ponds').accent;
 
 /** Pixels per minute: an 8-minute tee time is 44 px tall, as on the review's sheet. */
 export const PPM = 5.5;

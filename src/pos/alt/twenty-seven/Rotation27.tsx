@@ -2,7 +2,7 @@ import { Box, ButtonBase, Typography } from '@mui/material';
 import { md3 } from '../../../theme/tokens';
 import { Icon } from '../../components/primitives';
 import { Stack } from '../../components/Stack';
-import { NINE_NAME, NINE_ONLY_FROM, fmt, fmtRange, nextLabel, phaseAt, phaseLabel, type Day27, type NineId, type Phase, type RotationWindow } from './day27';
+import { NINE_NAME, fmt, fmtRange, nextLabel, phaseAt, phaseLabel, type Day27, type NineId, type Phase, type RotationWindow } from './day27';
 import { accent, holdFill, stripes } from './look';
 
 /**
@@ -17,8 +17,10 @@ import { accent, holdFill, stripes } from './look';
  *   the afternoon's rotation.
  */
 
-export function RotationStrip({ day, at, onJump, legend = true }: { day: Day27; at: number; onJump: (nine: NineId, time: number) => void; legend?: boolean }) {
+export function RotationStrip({ day, at, onJump, legend = true, extra }: { day: Day27; at: number; onJump: (nine: NineId, time: number) => void; legend?: boolean; extra?: React.ReactNode }) {
   const ends = day.windows.map((w) => w.recvLast + day.setup[w.to].interval);
+  const NINE_ONLY_FROM = day.layout.nineOnlyFrom;
+  const one = day.layout.nines.length === 1;
   return (
     <Stack direction="row" alignItems="center" gap={1} data-rotation-strip sx={{ px: 1.5, py: 0.75, borderBottom: `1px solid ${md3.outlineVariant}`, bgcolor: md3.surface, flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
       <Stack alignItems="flex-start" sx={{ flexShrink: 0, pr: 0.5 }}>
@@ -32,17 +34,18 @@ export function RotationStrip({ day, at, onJump, legend = true }: { day: Day27; 
       <ButtonBase
         data-rotation-card="nine-only"
         data-state={at >= NINE_ONLY_FROM ? 'now' : 'later'}
-        onClick={() => onJump('ponds', NINE_ONLY_FROM)}
+        onClick={() => onJump(day.layout.nines[0], NINE_ONLY_FROM)}
         sx={{ ...cardSx(at >= NINE_ONLY_FROM ? 'now' : 'later', md3.onSurfaceVariant) }}
       >
         <Typography noWrap sx={{ fontSize: 12, fontWeight: 900 }}>9 holes only</Typography>
         <Typography noWrap sx={{ fontSize: 10.5, fontWeight: 600, color: md3.onSurfaceVariant }}>
-          All nines from {fmt(NINE_ONLY_FROM)}
+          {one ? 'From' : day.layout.nines.length === 2 ? 'Both nines from' : 'All nines from'} {fmt(NINE_ONLY_FROM)}
         </Typography>
         {at >= NINE_ONLY_FROM && <NowFlag />}
       </ButtonBase>
       <Box sx={{ flex: 1 }} />
-      {legend && <Legend />}
+      {extra}
+      {legend && <Legend c={accent(day.windows[0]?.to ?? day.layout.nines[0])} loop={one} />}
     </Stack>
   );
 }
@@ -81,31 +84,30 @@ function WindowCard({ w, state, squeezed, onClick }: { w: RotationWindow; state:
       data-rotation-card={`${w.from}-${w.to}`}
       data-state={state}
       onClick={onClick}
-      title={squeezed ? `${squeezed} groups on ${NINE_NAME[w.from]} were sold 9 holes because their ${NINE_NAME[w.to]} tee time was full at the turn.` : undefined}
+      title={squeezed ? `${squeezed} groups on ${NINE_NAME[w.from]} were sold 9 holes because their ${w.from === w.to ? 'second-nine' : NINE_NAME[w.to]} tee time was full at the turn.` : undefined}
       sx={cardSx(state, accent(w.to))}
     >
       <Stack direction="row" alignItems="center" gap={0.5} sx={{ minWidth: 0 }}>
         <Typography noWrap sx={{ fontSize: 12, fontWeight: 900, color: accent(w.from) }}>
           {NINE_NAME[w.from]}
         </Typography>
-        <Typography sx={{ fontSize: 13, fontWeight: 900 }}>→</Typography>
+        <Typography sx={{ fontSize: 13, fontWeight: 900 }}>{w.from === w.to ? '↻' : '→'}</Typography>
         <Typography noWrap sx={{ fontSize: 12, fontWeight: 900, color: accent(w.to) }}>
-          {NINE_NAME[w.to]}
+          {w.from === w.to ? 'round twice' : NINE_NAME[w.to]}
         </Typography>
         <Typography noWrap sx={{ fontSize: 12, fontWeight: 700 }}>
           {fmtRange(w.sendFirst, w.sendLast)}
         </Typography>
       </Stack>
       <Typography noWrap sx={{ fontSize: 10.5, fontWeight: 600, color: md3.onSurfaceVariant, maxWidth: '100%' }}>
-        Crossovers on {NINE_NAME[w.to]} {fmtRange(w.recvFirst, w.recvLast)}
+        {w.from === w.to ? 'Second nines' : `Crossovers on ${NINE_NAME[w.to]}`} {fmtRange(w.recvFirst, w.recvLast)}
       </Typography>
       {state === 'now' && <NowFlag />}
     </ButtonBase>
   );
 }
 
-function Legend() {
-  const c = accent('valley');
+function Legend({ c, loop }: { c: string; loop: boolean }) {
   const item = (swatch: React.ReactNode, label: string) => (
     <Stack direction="row" alignItems="center" gap={0.5} sx={{ minWidth: 0 }}>
       {swatch}
@@ -116,8 +118,8 @@ function Legend() {
   );
   return (
     <Stack data-rotation-legend gap={0.25} sx={{ flexShrink: 0 }}>
-      {item(<Box sx={{ width: 22, height: 10, borderRadius: 0.5, border: `1.5px solid ${c}`, position: 'relative', overflow: 'hidden', '&::after': { content: '""', position: 'absolute', right: 0, top: 0, bottom: 0, width: 6, background: stripes(c) } }} />, 'Turning 18')}
-      {item(<Box sx={{ width: 22, height: 10, borderRadius: 0.5, background: stripes(c) }} />, 'Crossover')}
+      {item(<Box sx={{ width: 22, height: 10, borderRadius: 0.5, border: `1.5px solid ${c}`, position: 'relative', overflow: 'hidden', '&::after': { content: '""', position: 'absolute', right: 0, top: 0, bottom: 0, width: 6, background: stripes(c) } }} />, loop ? 'Going round again' : 'Turning 18')}
+      {item(<Box sx={{ width: 22, height: 10, borderRadius: 0.5, background: stripes(c) }} />, loop ? 'Second nine' : 'Crossover')}
       {item(<Box sx={{ width: 22, height: 10, borderRadius: 0.5, border: `1px dashed ${c}`, background: holdFill(c) }} />, 'Hold, staff only')}
     </Stack>
   );

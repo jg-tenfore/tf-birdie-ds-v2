@@ -1,0 +1,93 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocLink, DocPage, DocTable, Pill, Prose, Section } from '../../../stories/docs-kit/docs-kit';
+
+<Meta title="Reviews/Dec 18 – Everything in Alt/Decision log" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 18, 2026"
+  title="Decision log"
+  pills={<><Pill>In order</Pill><Pill tone="brand">Who decided</Pill><Pill tone="amber">What it changed</Pill></>}
+  actions={<><DocLink to="reviews-dec-18-everything-in-alt-summary--overview">Summary</DocLink><DocLink to="reviews-dec-18-everything-in-alt-before-and-after--overview">Before and after</DocLink></>}
+>
+  Every decision behind Alt, in the order it was made. <b>Decided by</b> says whose call it was: Weston on the Dec 17 call, Justin (in his own words or by picking an option), or a design call made while building, which is open to change like the rest. Justin’s requests are paraphrased.
+</Banner>
+
+<Section title="Dec 17 · The call with Weston">
+<DocTable
+  columns={['Decision', 'Decided by', 'Why, and what it changed']}
+  widths={['34%', '18%', '48%']}
+  rows={[
+    ['One neutral look for every player in the slide-over', 'Weston', 'A colleague found the slide-over loud, and a color per player adds noise when every name is one reservation. Content kept; look changed.'],
+    ['No member color for now', 'Weston', 'An idea for later. Left out of Alt.'],
+    ['Use the large display’s room for more information', 'Weston', 'More vertical room on 1920 × 1080. Became a detail line per player, only when there is room.'],
+    ['Names on the sheet go to club feedback', 'Weston', 'Became a setting: Booker only by default, Every player one switch away.'],
+    ['All three nines side by side', 'Weston', 'Preferred over one nine at a time. The 27-hole view shows Ponds, Valley and Rolling together.'],
+    ['Each nine on its own tee times, with offsets', 'Weston', 'The call’s first next step. Became the Tee times control and the one-clock layout.'],
+    ['Spell the rotation out', 'Weston', 'The Dec 16 headers were too quiet. Became the Rotation today strip and the per-nine status in each header.'],
+    ['Make crossovers and re-rounds readable', 'Weston', 'The faint tints were hard to read. Became labeled tabs, solid stripes and hatched HOLD seats.'],
+    ['Color dots for register groups', 'Weston', 'Quick to recognise without reading every button, and less space.'],
+    ['Side rail or top pills, chosen by pilot clubs', 'Weston', 'Both built, with a switch in the register’s top bar.'],
+    ['Keypad close at hand for custom orders', 'Raised on the call', 'Became a Keypad entry under the groups that opens a full amount pad.'],
+  ]}
+/>
+</Section>
+
+<Section title="Dec 17 · Building Alt">
+<DocTable
+  columns={['Decision', 'Decided by', 'Why, and what it changed']}
+  widths={['34%', '18%', '48%']}
+  rows={[
+    ['Version the prototype before changing it', 'Justin', 'Asked for a Prototypes document describing every version, and a fork for new direction. Start Here › Prototypes was written.'],
+    ['Fork as an edition of the same app (Alt), from V1 → V2 as merged Dec 16', 'Recommended; Justin went ahead', 'The current Birdie stays exactly as it was, one link shows either, and fixes reach both.'],
+    ['Build the call’s feedback only in Alt, with a version log', 'Justin', 'Prototypes › Alt › Version log records every change and why.'],
+    ['Default nine timings: 8 · 10 · 8 minutes, Rolling from 6:30', 'Design call', 'Shows a different interval and a different start at once.'],
+    ['A full crossover tee time sells the group 9 holes', 'Design call', 'Something had to happen when the slower nine has no room. Left open for Weston: the alternative is the next tee time.'],
+    ['Rotations as clock windows', 'Design call', 'Simplest to read. Left open: by clock or by tee time.'],
+    ['Leave the short course out of the 27-hole view', 'Design call', 'Unknown whether Grandview has one. Left open.'],
+    ['Register: rail on the right, Favorites first, five groups', 'Design call', 'Order on the left as today; Favorites from what the pro shop rings most. Groups to confirm with pilot clubs.'],
+    ['Keypad: cents first, Ring it under, Open item stays', 'Design call', 'Cents first matches every amount on the terminal; Open item stays in the top bar for credits.'],
+    ['A Course dropdown next to the device', 'Justin', 'Asked how the 27’s features should reach the 18, Justin answered with a second dropdown for the type of course. Reloads the same screen on that course; Alt only.'],
+    ['Flows: four areas', 'Justin (picked)', 'Golf at the counter, register sales, credits and accounts, food and drink on the handheld.'],
+    ['Flows show Alt', 'Justin (picked)', 'The flows document where the design is going, not today’s Birdie.'],
+    ['Flows as a map with screenshots', 'Justin (picked)', 'Like the kiosk’s flow map Weston saw on the call.'],
+    ['Separate tablet and phone maps', 'Justin (picked)', 'Each device reads on its own.'],
+  ]}
+/>
+</Section>
+
+<Section title="Dec 18 · At a glance on every course">
+<DocTable
+  columns={['Decision', 'Decided by', 'Why, and what it changed']}
+  widths={['34%', '18%', '48%']}
+  rows={[
+    ['Merge PR #30', 'Justin', 'Alt 0.2, the keypad, the Course switch and the flows went live (f4bec61).'],
+    ['Merge the 27 layout into the 18 sheet', 'Justin', 'Asked how, Justin answered: make it work, it’s with 3 nines. Asked which way he meant, he asked to see it running first.'],
+    ['Add At a glance to the 18’s toolbar', 'Justin', 'Built first as a pill in the toolbar. Replaced later the same day (below).'],
+    ['At a glance with rotations on every course', 'Justin', 'The 27-hole view was generalised to any layout: three nines, Front and Back, or one nine played twice.'],
+    ['The 18: Front 9 turns to Back 9 in the morning', 'Design call', 'A common way to run an 18 off two tees. Back 9 holds seats for turning groups. Open for Weston.'],
+    ['The 9: 18s go round twice', 'Design call', 'On one nine the turn is back to the first tee, so it holds seats for second nines. Open for Weston.'],
+    ['On = rotation colors; off = the normal look', 'Justin', 'The rotation view is a way of looking at the day, not where the sheet starts.'],
+    ['Off shows today’s bookable sheet', 'Justin (picked, recommended)', 'Staff keep booking on the sheet they know. Consequence: On runs on its own rotation-planned day, because the bookable day does not plan turns yet.'],
+    ['The glance day follows the toolbar’s date', 'Design call', 'Changing the day changes what At a glance shows, as staff would expect.'],
+    ['Remove the instruction box under the heat map', 'Justin', 'Room goes to the map. Each cell got a hover label so a mouse still names it.'],
+    ['At a glance as a floating button, bottom right', 'Justin', 'An addition to the core experience, not part of the global navigation.'],
+    ['Do not change the toolbar', 'Justin', 'The toolbar pill was removed, and the rotation view lost its own toolbar to sit under the sheet’s. Tee times moved into the Rotation today strip.'],
+    ['Hide the button while the slide-over is open', 'Design call', 'It would otherwise sit on top of the reservation panel.'],
+    ['Three ways to turn it off', 'Design call', 'The button, the rail’s close, or switching to the list view.'],
+  ]}
+/>
+</Section>
+
+<Section title="Sources">
+<Prose>
+
+- The Dec 17 call with Weston, from its Granola notes and transcript.
+- Justin’s requests and answers in this working session on Dec 17 and Dec 18.
+- What was built is in <DocLink to="prototypes-alt-version-log--overview">Alt’s version log</DocLink>; the screens are on <DocLink to="reviews-dec-18-everything-in-alt-before-and-after--overview">Before and after</DocLink>.
+
+</Prose>
+</Section>
+
+</DocPage>

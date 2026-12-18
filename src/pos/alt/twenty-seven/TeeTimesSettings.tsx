@@ -3,7 +3,7 @@ import { Box, ButtonBase, IconButton, Typography } from '@mui/material';
 import { md3 } from '../../../theme/tokens';
 import { Icon } from '../../components/primitives';
 import { Stack } from '../../components/Stack';
-import { DEFAULT_SETUP, EARLIEST_FIRST, INTERVAL_MAX, INTERVAL_MIN, LATEST_FIRST, NINE_IDS, NINE_NAME, SAME_SETUP, fmt, setupKey, setupParams, type NineId, type TeeSetup } from './day27';
+import { EARLIEST_FIRST, INTERVAL_MAX, INTERVAL_MIN, LATEST_FIRST, NINE_NAME, fmt, type SheetLayout, setupKey, setupParams, type NineId, type TeeSetup } from './day27';
 import { accent } from './look';
 
 /**
@@ -12,13 +12,10 @@ import { accent } from './look';
  * redraws the day and, in the prototype, goes into the link (`?intervals=8,10,8&starts=6:00,6:00,6:30`)
  * so the setup can be sent.
  */
-export function TeeTimesSettings({ setup, onChange, onClose, link }: { setup: TeeSetup; onChange: (s: TeeSetup) => void; onClose: () => void; link?: string }) {
+export function TeeTimesSettings({ layout, setup, onChange, onClose, link }: { layout: SheetLayout; setup: TeeSetup; onChange: (s: TeeSetup) => void; onClose: () => void; link?: string }) {
   const [copied, setCopied] = useState(false);
   const set = (n: NineId, patch: Partial<TeeSetup[NineId]>) => onChange({ ...setup, [n]: { ...setup[n], ...patch } });
-  const presets: { label: string; value: TeeSetup }[] = [
-    { label: '8 · 10 · 8', value: DEFAULT_SETUP },
-    { label: 'All 8 min', value: SAME_SETUP },
-  ];
+  const presets = layout.presets;
   const p = setupParams(setup);
 
   return (
@@ -29,9 +26,9 @@ export function TeeTimesSettings({ setup, onChange, onClose, link }: { setup: Te
           <Icon name="close" size={18} />
         </IconButton>
       </Stack>
-      <Typography sx={{ fontSize: 12, color: md3.onSurfaceVariant, mt: -0.75 }}>Each nine can run its own interval and start. The sheet redraws as you change them.</Typography>
+      <Typography sx={{ fontSize: 12, color: md3.onSurfaceVariant, mt: -0.75 }}>{layout.nines.length === 1 ? 'Set the interval and the first tee time.' : 'Each nine can run its own interval and start.'} The sheet redraws as you change them.</Typography>
 
-      {NINE_IDS.map((n) => (
+      {layout.nines.map((n) => (
         <Stack key={n} data-tee-times-nine={n} gap={0.5} sx={{ p: 1, borderRadius: 1.5, border: `1px solid ${md3.outlineVariant}`, borderLeft: `4px solid ${accent(n)}` }}>
           <Typography sx={{ fontSize: 13, fontWeight: 900 }}>{NINE_NAME[n]}</Typography>
           <Stack direction="row" alignItems="center" gap={1}>

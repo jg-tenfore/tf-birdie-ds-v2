@@ -5,7 +5,7 @@ import type { ShiftKey } from '../../theme/tokens';
 import { DEMO_TODAY } from '../data/bookings';
 import { dayGolferCount, timeRowKey } from '../state/pos-store';
 import { usePos } from '../state/PosProvider';
-import { useWestonEdits } from '../edition';
+import { useAlt, useWestonEdits } from '../edition';
 import { DatePickerPopover } from './DatePickerPopover';
 import { ListView } from './ListView';
 import { SwitchButton } from './PosView';
@@ -13,6 +13,9 @@ import { TeeSheetGrid } from './TeeSheetGrid';
 import { TeeSheetSettingsPanel } from './TeeSheetSettingsPanel';
 import { Icon } from './primitives';
 import { Stack } from './Stack';
+import { TwentySevenTeeSheet } from '../alt/twenty-seven/TwentySevenTeeSheet';
+import { GlanceButton } from '../alt/twenty-seven/GlanceButton';
+import { WEEK, layoutFor } from '../alt/twenty-seven/day27';
 
 /**
  * The tee sheet: toolbar, then either the calendar grid or the list view.
@@ -21,15 +24,36 @@ import { Stack } from './Stack';
  * band, view mode, search, settings — so it stays fixed while everything below it
  * scrolls.
  */
-export function TeeSheetView() {
+export function TeeSheetView({ syncUrl }: { syncUrl?: boolean } = {}) {
   const { state, dispatch } = usePos();
   const weston = useWestonEdits();
+  const alt = useAlt();
+  const glance = alt && Boolean(state.settings.glance);
+  const setGlance = (on: boolean) => dispatch({ type: 'patchSettings', patch: { glance: on } });
 
   return (
     <Stack sx={{ flex: 1, minWidth: 0, height: '100%' }}>
       <TeeSheetToolbar />
       {state.multiSelectActive && <MultiSelectBar />}
-      {state.teeSheetMode === 'cal' ? <TeeSheetGrid /> : <ListView />}
+      {/*
+        Alt, Dec 18: At a glance is an extra on this sheet, not a different screen. The toolbar
+        above stays as it is; under it, the rotation view for the club's layout (on), or the
+        bookable sheet with a floating At a glance button at the bottom right (off).
+      */}
+      {glance ? (
+        <TwentySevenTeeSheet
+          key={state.venueId}
+          syncUrl={syncUrl}
+          layout={layoutFor(state.venueId)}
+          seed={WEEK[state.currentDate.getDay()].seed}
+          onExit={() => setGlance(false)}
+        />
+      ) : (
+        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+          {state.teeSheetMode === 'cal' ? <TeeSheetGrid /> : <ListView />}
+          {alt && !state.reservationPanel && <GlanceButton on={false} onClick={() => setGlance(true)} />}
+        </Box>
+      )}
 
       {/*
         The collapsed left panel leaves a floating control to bring it back — but only in the
@@ -244,7 +268,11 @@ function TeeSheetToolbar() {
           <ButtonBase
             key={mode}
             title={title}
-            onClick={() => dispatch({ type: 'setTeeSheetMode', mode })}
+            onClick={() => {
+              dispatch({ type: 'setTeeSheetMode', mode });
+              // Alt: picking the calendar or the list leaves At a glance for that view.
+              if (state.settings.glance) dispatch({ type: 'patchSettings', patch: { glance: false } });
+            }}
             sx={{
               width: 36,
               height: 32,

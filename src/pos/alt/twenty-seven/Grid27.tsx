@@ -1,7 +1,7 @@
 import { memo, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Box } from '@mui/material';
 import { md3, radius } from '../../../theme/tokens';
-import { DAY_END, NINE_ABBR, NINE_IDS, NINE_NAME, NOW, type Day27, type NineId, type Row27 } from './day27';
+import { DAY_END, NINE_ABBR, NINE_NAME, NOW, type Day27, type NineId, type Row27 } from './day27';
 import { NOW_RED, PPM, accent, holdFill, pastBg, stripes } from './look';
 
 /**
@@ -46,7 +46,7 @@ export const Grid27 = memo(function Grid27({
   for (let t = Math.ceil(start / 10) * 10; t <= DAY_END; t += 10) ticks.push(t);
 
   return (
-    <Box data-grid27 sx={{ position: 'relative', height, width: GUTTER + colW * 3, bgcolor: '#fff' }}>
+    <Box data-grid27 sx={{ position: 'relative', height, width: GUTTER + colW * day.layout.nines.length, bgcolor: '#fff' }}>
       {/* The clock: hour and half-hour lines run across every nine, under the rows. */}
       {ticks.map((t) => {
         const hour = t % 60 === 0;
@@ -82,7 +82,7 @@ export const Grid27 = memo(function Grid27({
         ))}
       <Box sx={{ position: 'absolute', left: GUTTER - 1, top: 0, bottom: 0, borderLeft: `1px solid ${md3.outlineVariant}` }} />
 
-      {NINE_IDS.map((nine, i) => {
+      {day.layout.nines.map((nine, i) => {
         const rows = day.rowsByNine[nine];
         const bands = bandEdges(rows, day.setup[nine].interval);
         return (
@@ -102,7 +102,7 @@ export const Grid27 = memo(function Grid27({
                 sx={{ position: 'absolute', left: 0, right: 0, top: yOf(b.from, start) - 1, height: yOf(b.to, start) - yOf(b.from, start) + 2, borderTop: `2.5px solid ${md3.onSurface}`, borderBottom: `2.5px solid ${md3.onSurface}`, pointerEvents: 'none', zIndex: 3 }}
               >
                 <Box sx={{ position: 'absolute', right: 4, top: -10, px: 0.75, height: 17, display: 'flex', alignItems: 'center', borderRadius: 99, bgcolor: accent(b.source), color: '#fff', fontSize: 9.5, fontWeight: 900, letterSpacing: '.05em', whiteSpace: 'nowrap' }}>
-                  CROSSOVERS FROM {NINE_NAME[b.source].toUpperCase()}
+                  {b.source === nine ? 'SECOND NINES' : `CROSSOVERS FROM ${NINE_NAME[b.source].toUpperCase()}`}
                 </Box>
               </Box>
             ))}
@@ -214,7 +214,7 @@ function Seats({ row, day, slotW }: { row: Row27; day: Day27; slotW: number }) {
         <div key={`x${x.slot}`} data-crossover27={x.bookingId} style={{ ...chip, left: x.slot * slotW + 2, width: x.players * slotW - 4, color: '#fff', background: stripes(src), boxShadow: `inset 0 0 0 1.5px ${src}` }}>
           <span style={ell}>{x.name.toUpperCase()}</span>
           <span style={meta}>
-            FROM {x.players * slotW > 110 ? NINE_NAME[x.fromNine].toUpperCase() : NINE_ABBR[x.fromNine]} {timeShort(x.fromTime)}
+            {x.fromNine === row.nine ? `2ND NINE · STARTED ${timeShort(x.fromTime)}` : `FROM ${x.players * slotW > 110 ? NINE_NAME[x.fromNine].toUpperCase() : NINE_ABBR[x.fromNine]} ${timeShort(x.fromTime)}`}
           </span>
         </div>,
       );
@@ -251,7 +251,7 @@ function Seats({ row, day, slotW }: { row: Row27; day: Day27; slotW: number }) {
       >
         <span style={ell}>{b.name.toUpperCase()}</span>
         <span style={{ ...meta, opacity: turn ? 1 : 0.82 }}>
-          {noshow ? 'NO SHOW' : turn ? `${w > 120 ? `${b.players}P · 18H ` : '18H '}→ ${NINE_ABBR[b.turnsTo!]} ${timeShort(b.turnAt!)}` : `${b.players}P · ${b.holes}H`}
+          {noshow ? 'NO SHOW' : turn ? `${w > 120 ? `${b.players}P · 18H ` : '18H '}${b.turnsTo === b.nine ? '↻' : `→ ${NINE_ABBR[b.turnsTo!]}`} ${timeShort(b.turnAt!)}` : `${b.players}P · ${b.holes}H`}
         </span>
         {turn && <span aria-hidden style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: tab, background: stripes(turn) }} />}
       </div>,

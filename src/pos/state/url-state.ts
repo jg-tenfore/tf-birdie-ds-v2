@@ -481,6 +481,8 @@ export function stateToHash(state: PosState): string {
   if (state.settings.hideEmpty) q.set('hide-empty', '1');
   // Alt: every player's name on the booking blocks — so Weston can send the link to a club.
   if (state.settings.sheetNames === 'all') q.set('names', 'all');
+  // Alt: At a glance on (Dec 18).
+  if (state.settings.glance) q.set('glance', 'on');
 
   // List view filters — the ones with visible effect.
   if (state.view === 'tee' && state.teeSheetMode === 'list') {
@@ -731,12 +733,15 @@ export function hashToState(hash: string, session?: UrlSession): Partial<PosStat
 
   // `names=all` is Alt's (Dec 17); every other edition ignores it, so their links are unchanged.
   const allNames = q.get('names') === 'all' && buildEdition() === 'alt';
-  if (q.get('compact') === '1' || q.get('hide-empty') === '1' || allNames) {
+  // `glance=on` is Alt's too (Dec 18).
+  const glance = q.get('glance') === 'on' && buildEdition() === 'alt';
+  if (q.get('compact') === '1' || q.get('hide-empty') === '1' || allNames || glance) {
     patch.settings = {
       ...DEFAULT_TEE_SHEET_SETTINGS,
       compactMode: q.get('compact') === '1',
       hideEmpty: q.get('hide-empty') === '1',
       ...(allNames && { sheetNames: 'all' as const }),
+      ...(glance && { glance: true }),
     };
   }
 

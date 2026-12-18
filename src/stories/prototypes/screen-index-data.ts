@@ -704,6 +704,7 @@ export const MOBILE_SCREENS: ScreenIndexRow[] = [
 
 /** Review folders, newest first: each Summary page's id, its folder name and its date. */
 export const REVIEWS: { id: string; folder: string; date: string }[] = [
+  {"id":"reviews-dec-18-everything-in-alt-summary--overview","folder":"Dec 18 – Everything in Alt","date":"2026-12-18"},
   {"id":"reviews-dec-15-feedback-from-the-dec-11-catchup-summary--overview","folder":"Dec 15 – Feedback from the Dec 11 catchup","date":"2026-12-15"},
   {"id":"reviews-oct-2-proposal-review-summary--overview","folder":"Oct 2 – Proposal review","date":"2026-10-02"},
   {"id":"reviews-oct-1-proposals-from-the-sep-30-call-summary--overview","folder":"Oct 1 – Proposals from the Sep 30 call","date":"2026-10-01"},

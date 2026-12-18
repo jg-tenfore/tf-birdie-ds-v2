@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SETUP,
+  LAYOUT_18,
+  LAYOUT_9,
+  layoutFor,
   NINE_IDS,
   SAME_SETUP,
   TURN,
@@ -109,5 +112,46 @@ describe('the rotation in force', () => {
       expect(ph[ph.length - 1].end).toBe(19 * 60);
       for (let i = 1; i < ph.length; i++) expect(ph[i].start).toBe(ph[i - 1].end);
     }
+  });
+});
+
+describe('every course (Dec 18)', () => {
+  it('turns the 18’s Front 9 to the Back 9, on the Back 9’s own tee times', () => {
+    const L = LAYOUT_18;
+    const day = buildDay27(L.defaultSetup, undefined, L);
+    expect(Object.keys(day.rowsByNine)).toEqual(['front', 'back']);
+    expect(day.windows.map((w) => `${w.from}-${w.to}`)).toEqual(['front-back']);
+    expect(day.crossovers.length).toBeGreaterThan(10);
+    for (const x of day.crossovers) {
+      expect(x.fromNine).toBe('front');
+      expect(x.nine).toBe('back');
+      expect(x.time).toBe(landingTime(teeTimes(L.defaultSetup.back), x.fromTime + TURN));
+    }
+    for (const rows of Object.values(day.rowsByNine)) for (const r of rows) expect(r.seats).toHaveLength(4);
+    expect(phaseLabel(phaseAt(day.phases.front, 7 * 60).current)).toBe('Turning to Back 9 · until 11:52 AM');
+  });
+
+  it('sends the 9’s 18s round again, back to the first tee 2 h 08 later', () => {
+    const L = LAYOUT_9;
+    const day = buildDay27(L.defaultSetup, undefined, L);
+    expect(day.crossovers.length).toBeGreaterThan(10);
+    for (const x of day.crossovers) {
+      expect(x.nine).toBe('loop');
+      expect(x.fromNine).toBe('loop');
+      expect(x.time - x.fromTime).toBeGreaterThanOrEqual(TURN);
+    }
+    const row = day.rowsByNine.loop.find((r) => r.band)!;
+    expect(row.seats.every((s) => s.state === 'hold' || s.state === 'crossover')).toBe(true);
+    expect(phaseLabel(phaseAt(day.phases.loop, 9 * 60).current)).toMatch(/^Second nines/);
+    expect(phaseLabel(phaseAt(day.phases.loop, 6 * 60).current)).toBe('18s go round again · until 8:00 AM');
+  });
+
+  it('picks the layout from the club and reads a link with that many nines', () => {
+    expect(layoutFor('eighteen')).toBe(LAYOUT_18);
+    expect(layoutFor('nine')).toBe(LAYOUT_9);
+    expect(layoutFor('three-nines').nines).toEqual(NINE_IDS);
+    const s = parseSetup('?intervals=9,11&starts=6:15,7:00', LAYOUT_18.defaultSetup, LAYOUT_18.nines);
+    expect(s).toEqual({ front: { interval: 9, first: 375 }, back: { interval: 11, first: 420 } });
+    expect(setupParams(s)).toEqual({ intervals: '9,11', starts: '6:15,7:00' });
   });
 });

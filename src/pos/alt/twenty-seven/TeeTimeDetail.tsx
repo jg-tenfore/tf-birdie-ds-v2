@@ -42,18 +42,18 @@ export function TeeTimeDetail({ day, nine, time, onClose }: { day: Day27; nine: 
       )}
 
       {crossovers.map((x) => (
-        <Line key={x.bookingId} swatch={stripes(accent(x.fromNine))} title={`${x.name} · ${x.players} ${x.players === 1 ? 'player' : 'players'}`} sub={`Crossover · 18 holes. Teed off ${NINE_NAME[x.fromNine]} at ${fmt(x.fromTime)}, turns here at ${fmt(x.time)}.`} />
+        <Line key={x.bookingId} swatch={stripes(accent(x.fromNine))} title={`${x.name} · ${x.players} ${x.players === 1 ? 'player' : 'players'}`} sub={x.fromNine === nine ? `Second nine · 18 holes. Started at ${fmt(x.fromTime)}, back on the first tee at ${fmt(x.time)}.` : `Crossover · 18 holes. Teed off ${NINE_NAME[x.fromNine]} at ${fmt(x.fromTime)}, turns here at ${fmt(x.time)}.`} />
       ))}
       {bookings.map((b) => (
         <Line
           key={b.id}
           swatch={b.turnsTo ? stripes(accent(b.turnsTo)) : b.state === 'in9' || b.state === 'in18' ? md3.primary : '#fff'}
           title={`${b.name} · ${b.players} ${b.players === 1 ? 'player' : 'players'}`}
-          sub={`${status[b.state]} · ${b.holes} holes${b.turnsTo ? `. Turns to ${NINE_NAME[b.turnsTo]} at ${fmt(b.turnAt!)} (held for them).` : ''}`}
+          sub={`${status[b.state]} · ${b.holes} holes${b.turnsTo ? (b.turnsTo === nine ? `. Goes round again at ${fmt(b.turnAt!)} (held for them).` : `. Turns to ${NINE_NAME[b.turnsTo]} at ${fmt(b.turnAt!)} (held for them).`) : ''}`}
         />
       ))}
-      {held > 0 && <Line swatch={`${accent(row.band!)}40`} title={`${held} ${held === 1 ? 'seat' : 'seats'} held`} sub={`For groups turning from ${NINE_NAME[row.band!]}. Staff only: online and phone can't book them.`} />}
-      {open > 0 && <Line swatch="#fff" title={`${open} open ${open === 1 ? 'seat' : 'seats'}`} sub={time >= 15 * 60 ? '9 holes only at this time.' : row.sending ? `An 18 here turns to ${NINE_NAME[row.sending]}.` : '9 holes.'} />}
+      {held > 0 && <Line swatch={`${accent(row.band!)}40`} title={`${held} ${held === 1 ? 'seat' : 'seats'} held`} sub={`${row.band === nine ? 'For groups starting their second nine' : `For groups turning from ${NINE_NAME[row.band!]}`}. Staff only: online and phone can't book them.`} />}
+      {open > 0 && <Line swatch="#fff" title={`${open} open ${open === 1 ? 'seat' : 'seats'}`} sub={time >= day.layout.nineOnlyFrom ? '9 holes only at this time.' : row.sending ? (row.sending === nine ? 'An 18 here goes round again.' : `An 18 here turns to ${NINE_NAME[row.sending]}.`) : '9 holes.'} />}
       <Typography sx={{ fontSize: 10.5, color: md3.onSurfaceVariant }}>Read only in this prototype.</Typography>
     </Stack>
   );
