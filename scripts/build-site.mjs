@@ -8,6 +8,8 @@
  *   /prototype/          the current tablet — V1 → V2 (Weston Edits plus every nav
  *                                             destination), at the 18-hole club
  *   /mobile/             the current phone  — Weston Edits, at the 18-hole club
+ *   /alt/prototype/      Alt, tablet        — forked Dec 17 from the current, the next direction
+ *   /alt/mobile/         Alt, phone         — the same fork on the phone
  *   /archive/prototype/  the original port, tablet — before Weston's rounds, three nines
  *   /archive/mobile/     the original port, phone  — the same, on the phone
  *   /reference/          the original HTML — read-only, what the port is measured against
@@ -67,7 +69,7 @@ writeFileSync(
 // ── 2. The prototypes: current and archive, tablet and phone ──────────────
 // Each needs its own build because the base path is baked into asset URLs and the edition and
 // app into the bundle; one artifact cannot serve two paths. The editions mirror
-// `CURRENT_EDITION` / `ARCHIVED_EDITION` in `src/pos/edition.tsx` (this script can't import
+// `CURRENT_EDITION` / `ALT_EDITION` / `ARCHIVED_EDITION` in `src/pos/edition.tsx` (this script can't import
 // TypeScript) — change one, change both.
 //
 // The phone build uses the same entry (`src/main.tsx`), which picks the phone app from
@@ -77,6 +79,8 @@ writeFileSync(
 const PROTOTYPES = [
   { dir: 'prototype', app: 'tablet', venue: 'eighteen', edition: 'v1v2', label: 'current tablet · V1 → V2' },
   { dir: 'mobile', app: 'mobile', venue: 'eighteen', edition: 'v1v2', label: 'current phone · V1 → V2' },
+  { dir: 'alt/prototype', app: 'tablet', venue: 'eighteen', edition: 'alt', label: 'Alt tablet · forked Dec 17' },
+  { dir: 'alt/mobile', app: 'mobile', venue: 'eighteen', edition: 'alt', label: 'Alt phone · forked Dec 17' },
   { dir: 'archive/prototype', app: 'tablet', venue: 'three-nines', edition: 'base', label: 'archive tablet · the original port' },
   { dir: 'archive/mobile', app: 'mobile', venue: 'three-nines', edition: 'base', label: 'archive phone · the original port' },
 ];

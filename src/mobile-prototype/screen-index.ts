@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { NAV_GROUPS } from '../pos/data/nav';
-import { ARCHIVED_EDITION, buildEdition } from '../pos/edition';
+import { ARCHIVED_EDITION, buildEdition, hasV1V2 } from '../pos/edition';
 import { parseStoryExports, storyId, storyNameFromExport } from './story-meta';
 
 /**
@@ -160,8 +160,8 @@ export const WESTON = buildEdition() !== ARCHIVED_EDITION;
 
 const MOBILE_SCREENS = buildIndex(modules, sources, mobileSection);
 
-/** True when the phone prototype is the current Birdie, V1 → V2 — the restaurant included. */
-export const CURRENT = buildEdition() === 'v1v2';
+/** True when the phone prototype is the current Birdie, V1 → V2, or Alt built on it — the restaurant included. */
+export const CURRENT = hasV1V2(buildEdition());
 
 const CURRENT_SCREENS = CURRENT ? buildIndex(currentModules, currentSources, currentSection, byArea(currentModules)) : [];
 

@@ -12,6 +12,7 @@
  * It is per edition, because V1 → V2 has screens Weston Edits does not. `true` means live
  * wherever the nav exists; `'v1v2'` means live only in V1 → V2. `isLive` is the one reader.
  */
+import { hasV1V2 } from '../edition';
 import type { Edition } from '../edition';
 import type { StaffRole } from './staff';
 
@@ -115,7 +116,7 @@ export const APP_IDENTITY = {
 /** Whether a destination opens in this edition. The only reader of `live`. */
 export function isLive(item: NavItem, edition: Edition): boolean {
   if (item.live === true) return true;
-  if (item.live === 'v1v2') return edition === 'v1v2';
+  if (item.live === 'v1v2') return hasV1V2(edition);
   return false;
 }
 

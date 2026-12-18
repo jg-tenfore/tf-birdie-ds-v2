@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocButton, DocPage, Pill } from '../docs-kit/docs-kit';
+import { altPrototype } from '../docs-kit/docs-kit';
+import { FlowAreaMaps } from './flow-area';
+import { EDGE_CASES, FLOWS } from './flow-journeys';
+
+<Meta title="Prototypes/Alt/Flows/Credits and accounts" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Prototypes · Alt · Flows"
+  title="Credits and accounts"
+  pills={<><Pill tone="brand">{FLOWS.credits.tablet.length} flows</Pill><Pill>{EDGE_CASES.credits.length} edge cases</Pill><Pill>Tablet and phone, separate maps</Pill></>}
+  actions={<><DocButton href={altPrototype('tablet', '#/register')}>Open Alt on the tablet</DocButton><DocButton variant="secondary" href={altPrototype('mobile')}>Open Alt on the phone</DocButton><DocButton variant="secondary" to="prototypes-alt-flows-overview--overview">All flows</DocButton></>}
+>
+  Punch cards, rain checks, and member charges and house accounts. Most credit tenders open from Checkout and can only be reached by tapping, so many screens here come from Storybook. Each map is built from real Alt screens; click one to see it large and open it.
+</Banner>
+
+<FlowAreaMaps area="credits" />
+
+</DocPage>

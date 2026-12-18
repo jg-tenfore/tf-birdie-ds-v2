@@ -5,7 +5,7 @@ import { md3, radius, reservationPanel } from '../../theme/tokens';
 import { staffById } from '../data/staff';
 import { ROLE_NAMES } from '../state/settings';
 import { APP_IDENTITY, NAV_GROUPS, isLive, navGroupsFor, type NavItem, type NavKey } from '../data/nav';
-import { useEdition, useWestonEdits } from '../edition';
+import { hasV1V2, useEdition, useWestonEdits } from '../edition';
 import { useTileColumns } from '../device-context';
 import { usePos } from '../state/PosProvider';
 import { Icon } from './primitives';
@@ -74,14 +74,14 @@ export function NavOverlay() {
         return close();
       case 'customersearch':
         // V1 → V2, Wave 3: a screen. Elsewhere, the search modal it has always been.
-        if (edition === 'v1v2') {
+        if (hasV1V2(edition)) {
           dispatch({ type: 'setView', view: 'customers' });
           dispatch({ type: 'toggleLeftPanel', collapsed: true });
         } else dispatch({ type: 'openModal', modal: { kind: 'golferSearch', target: 'primary' } });
         return close();
       case 'settings':
         // V1 → V2: a Settings screen of its own, with the tee sheet's settings as one section.
-        if (edition === 'v1v2') {
+        if (hasV1V2(edition)) {
           dispatch({ type: 'setView', view: 'settings' });
           dispatch({ type: 'toggleLeftPanel', collapsed: true });
           return close();
@@ -157,13 +157,13 @@ export function NavOverlay() {
         <Stack direction="row" gap={1} alignItems="center">
           {/* V1 → V2, Wave 3: both end the session and bring up the PIN pad — on a shared
               terminal, switching user *is* signing out and letting the next person in. */}
-          {edition === 'v1v2' && operator && (
+          {hasV1V2(edition) && operator && (
             <Typography data-signed-in-as sx={{ fontSize: 12.5, color: md3.onSurfaceVariant, mr: 0.5 }}>
               Signed in as <b>{operator.name}</b> · {ROLE_NAMES[operator.role]}
             </Typography>
           )}
-          <HeaderAction icon="switch_account" label="Switch user" onClick={edition === 'v1v2' ? signOut : () => toast('Switch user')} />
-          <HeaderAction icon="logout" label="Log Out" onClick={edition === 'v1v2' ? signOut : () => toast('Logged out')} />
+          <HeaderAction icon="switch_account" label="Switch user" onClick={hasV1V2(edition) ? signOut : () => toast('Switch user')} />
+          <HeaderAction icon="logout" label="Log Out" onClick={hasV1V2(edition) ? signOut : () => toast('Logged out')} />
           <ButtonBase
             aria-label="Close navigation"
             onClick={close}
@@ -181,7 +181,7 @@ export function NavOverlay() {
       </Stack>
 
       <Box sx={{ flex: 1, overflowY: 'auto', px: 3, pb: 3 }}>
-        {(edition === 'v1v2' ? navGroupsFor(operator?.role) : NAV_GROUPS).map((group, i) => (
+        {(hasV1V2(edition) ? navGroupsFor(operator?.role) : NAV_GROUPS).map((group, i) => (
           <Box key={group.heading ?? `group-${i}`} sx={{ mb: 3 }}>
             {/* The last block has no heading in the shipping app, so it has none here. */}
             <Typography

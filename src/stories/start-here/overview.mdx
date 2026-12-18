@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { Code, DocButton, DocPage, Grid, Hero, HeroScreen, NavCard, P, Pill, Section, art, archivePrototype, mobilePrototype, referencePrototype, screen, tabletPrototype } from '../docs-kit/docs-kit';
+import { Code, DocButton, DocPage, Grid, Hero, HeroScreen, NavCard, P, Pill, Section, art, altPrototype, archivePrototype, mobilePrototype, referencePrototype, screen, tabletPrototype } from '../docs-kit/docs-kit';
 import { AreaCards, countOf, storyCountOf } from '../prototypes/screen-index';
 import { LATEST_REVIEW } from '../prototypes/screen-index-data';
 import { DEVICES } from '../../pos/devices';
@@ -92,6 +92,12 @@ import { DEVICES } from '../../pos/devices';
   </NavCard>
   <NavCard eyebrow="Devices" title="Pick the hardware">
     A floating <strong>Device</strong> panel in both prototypes switches between the counter terminals, the handhelds and the two design canvases, with Fit to window. <Code>?device=quest-handheld</Code> picks one in the URL; <Code>?presenter=0</Code> hides the panel.
+  </NavCard>
+  <NavCard eyebrow="New · Dec 17" title="Alt" href={altPrototype('tablet', '#/tee-sheet')} cta="Open Alt">
+    A second line, forked from the current Birdie, for the next direction. <Code>?edition=alt</Code> on the dev server. Every version is described in <strong>Start Here › Prototypes</strong>.
+  </NavCard>
+  <NavCard eyebrow="All versions" title="Prototypes" to="start-here-prototypes--overview" cta="See every version">
+    Current, Alt, Weston Edits, the original port and the original HTML: what each is, what is in it, and where it runs.
   </NavCard>
   <NavCard eyebrow="Archive" title="The original port" href={archivePrototype('tablet')} cta="Open the archived tablet">
     Before Weston's rounds, at the original three-nines club: <Code>/archive/prototype/</Code> and <Code>/archive/mobile/</Code>. Old links to <Code>/v1-v2/</Code> or <Code>/weston-edits/</Code> redirect to the current Birdie.

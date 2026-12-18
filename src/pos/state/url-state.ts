@@ -17,6 +17,7 @@ import { isCheckoutModal } from './checkout';
 import { buildVenue, isVenueId, venue, venueBookings } from '../data/venues';
 import { leagueById } from '../data/leagues';
 import { resourceById } from '../data/resources';
+import { buildEdition } from '../edition';
 
 /**
  * Deep linking: a two-way map between POS state and a URL.
@@ -478,6 +479,8 @@ export function stateToHash(state: PosState): string {
   if (state.multiSelectActive) q.set('select', state.multiSelectIds.join(',') || 'on');
   if (state.settings.compactMode) q.set('compact', '1');
   if (state.settings.hideEmpty) q.set('hide-empty', '1');
+  // Alt: every player's name on the booking blocks — so Weston can send the link to a club.
+  if (state.settings.sheetNames === 'all') q.set('names', 'all');
 
   // List view filters — the ones with visible effect.
   if (state.view === 'tee' && state.teeSheetMode === 'list') {
@@ -726,11 +729,14 @@ export function hashToState(hash: string, session?: UrlSession): Partial<PosStat
     patch.multiSelectIds = select === 'on' ? [] : select.split(',').filter(Boolean);
   }
 
-  if (q.get('compact') === '1' || q.get('hide-empty') === '1') {
+  // `names=all` is Alt's (Dec 17); every other edition ignores it, so their links are unchanged.
+  const allNames = q.get('names') === 'all' && buildEdition() === 'alt';
+  if (q.get('compact') === '1' || q.get('hide-empty') === '1' || allNames) {
     patch.settings = {
       ...DEFAULT_TEE_SHEET_SETTINGS,
       compactMode: q.get('compact') === '1',
       hideEmpty: q.get('hide-empty') === '1',
+      ...(allNames && { sheetNames: 'all' as const }),
     };
   }
 
@@ -823,7 +829,22 @@ export function hashToState(hash: string, session?: UrlSession): Partial<PosStat
  * (`useUrlSync`) so the patch navigates it rather than reseeding it; omit it on first load.
  */
 export const readUrl = (session?: UrlSession): Partial<PosState> =>
-  hashToState(window.location.hash, session);
+  hashToState(session ? window.location.hash : withPageNames(window.location.hash, window.location.search), session);
+
+/**
+ * Alt's `?names=all` also works before the hash (`/?edition=alt&names=all#/tee-sheet`), which is
+ * the easier link to type. First load only: from then on the hash carries it, so turning it off in
+ * the settings is not undone by Back.
+ */
+export function withPageNames(hash: string, search: string): string {
+  if (new URLSearchParams(search).get('names') !== 'all') return hash;
+  const raw = hash.replace(/^#/, '');
+  const [path = '', query = ''] = raw.split('?');
+  const q = new URLSearchParams(query);
+  if (q.has('names')) return hash;
+  q.set('names', 'all');
+  return `#${path}?${q.toString()}`;
+}
 
 /**
  * Whether moving between two states is a *navigation* — worth its own history entry, so

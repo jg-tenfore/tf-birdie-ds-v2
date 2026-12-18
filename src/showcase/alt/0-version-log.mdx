@@ -1,0 +1,126 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Code, DocButton, DocLink, DocPage, DocTable, Grid, NavCard, P, Pill, Section, StatusPill, SubHead, altPrototype } from '../../stories/docs-kit/docs-kit';
+
+<Meta title="Prototypes/Alt/Version log" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Prototypes · Alt"
+  title="Alt version log"
+  pills={<><Pill tone="brand">Alt 0.2</Pill><Pill>From the Dec 17 call</Pill><Pill>Updated Dec 17, 2026</Pill></>}
+  actions={<><DocButton href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton><DocButton variant="secondary" to="start-here-prototypes--overview">Every prototype version</DocButton></>}
+>
+  Everything Alt changes, newest first, with why it changed and where to see it. Alt is a second line of the prototype, forked from the current Birdie (V1 → V2) on Dec 17. The current Birdie is unchanged by anything here.
+</Banner>
+
+<Section title="Alt 0.2 · The Dec 17 call with Weston" intro="Dec 17, 2026. Weston walked through the tee sheet, the 27-hole at-a-glance proposal and the register proposals. Each change below is one thing he raised, built only in Alt.">
+
+<Grid cols={2}>
+  <NavCard eyebrow="Tee sheet" title="A calmer reservation slide-over" to="prototypes-alt-reservation-slide-over--unpaid-reservation" cta="See it in Storybook">
+    A colleague of Weston’s found the slide-over loud. The content was approved; only the look changed.
+  </NavCard>
+  <NavCard eyebrow="Tee sheet · 27 holes" title="A 27-hole sheet to send to Grandview" to="prototypes-alt-27-hole-tee-sheet--default-day" cta="See it in Storybook">
+    Weston asked for a prototype of the at-a-glance view to get a client’s reaction, with the rotation easier to read and each nine on its own tee times.
+  </NavCard>
+  <NavCard eyebrow="Register" title="Categories always on screen" to="prototypes-alt-register-categories--side-rail-favorites" cta="See it in Storybook">
+    Weston preferred color dots and wanted to stop going back, back, back between groups. He wants pilot clubs to choose between a side rail and top pills.
+  </NavCard>
+  <NavCard eyebrow="Large display" title="Using the room on 1920 × 1080" to="prototypes-alt-reservation-slide-over--large-display-details" cta="See it in Storybook">
+    On the large display, Weston felt the slide-over could use more of the space. It now shows more about each player when there is room.
+  </NavCard>
+  <NavCard eyebrow="Flows" title="Every flow, with its edge cases" to="prototypes-alt-flows-overview--overview" cta="See the flow maps">
+    Twelve flows in four areas, each as a tablet map and a phone map of real Alt screens, with the edge cases in amber and the ones not built yet as placeholders.
+  </NavCard>
+</Grid>
+
+<SubHead>1 · Reservation slide-over</SubHead>
+<DocTable
+  widths={['26%', '54%', '20%']}
+  columns={['Change', 'Detail', 'Status']}
+  rows={[
+    ['One look for every player', 'Every player card gets the same neutral avatar and border, with no color per person. All the names are one reservation, so a color per player added noise. BOOKER still marks the booker; the amber “adjusted” and green “on order” highlights stay because they mean something.', <StatusPill tone="done">Built</StatusPill>],
+    ['Unpaid as calm as paid', <>The selected holes and Walk / Ride / Push segments are a light green tint instead of solid black, and each player’s Add is outlined. The one solid button left is the footer’s Check in &amp; pay all (or Open in register).</>, <StatusPill tone="done">Built</StatusPill>],
+    ['More detail when there’s room', 'When the panel is tall enough (the large display, not the Clover Mini), each player gets one more line: customer ID, membership and expiry, types, handicap, rounds on record, last round, rewards, punch card, gift card, card on file, amount owed and cart key, from data the customer record already has.', <StatusPill tone="done">Built</StatusPill>],
+    ['Names on the sheet: booker only or every player', <>A new setting in the tee sheet settings (the tune button). <strong>Booker only</strong> is today’s look; <strong>Every player</strong> names each player in their own slot. Linkable with <Code>names=all</Code>. Weston wants club feedback on which staff need.</>, <StatusPill tone="open">For club feedback</StatusPill>],
+  ]}
+/>
+<P>
+  <DocLink href={altPrototype('tablet', '#/tee-sheet?res=p36')}>Unpaid reservation in Alt</DocLink> (pick Large display in the Device panel to see the detail line) · <DocLink href={altPrototype('tablet', '#/tee-sheet?names=all')}>every player named on the sheet</DocLink>
+</P>
+
+<SubHead>2 · 27-hole tee sheet</SubHead>
+<DocTable
+  widths={['26%', '54%', '20%']}
+  columns={['Change', 'Detail', 'Status']}
+  rows={[
+    ['All three nines, side by side', 'Ponds, Valley and Rolling in one view, as Weston preferred over one nine at a time. Opens in Alt at the three-nines club.', <StatusPill tone="done">Built</StatusPill>],
+    ['Each nine on its own tee times', 'Default: Ponds every 8 min from 6:00, Valley every 10 min from 6:00, Rolling every 8 min from 6:30. The sheet is drawn to one clock, so the same time sits at the same height on every nine, and each row shows its own tee time. A Tee times control sets each nine’s interval (7–12 min) and first tee time, with a link to copy.', <StatusPill tone="done">Built</StatusPill>],
+    ['The rotation, spelled out', <>A “Rotation today” strip lists each rotation (“Ponds → Valley 6:00–9:52 AM · crossovers on Valley 8:10 AM–12:00 PM”) and marks the one in force where you are looking. Each nine’s header says what it is doing at that point (“Turning to Valley · until 9:52 AM”, “Crossovers from Rolling”, “9 holes only from 3:00 PM”) and what comes next. It updates as you scroll.</>, <StatusPill tone="done">Built</StatusPill>],
+    ['Turning groups, crossovers and holds you can tell apart', 'Weston found the old crossover tints too faint to read. Turning 18s now carry a tab in the receiving nine’s color with where and when they turn (“18H → VAL 8:20”); crossovers are solid stripes in the sending nine’s color (“FROM ROLLING 10:30”); held seats are hatched and say HOLD; the crossover window is outlined and labeled.', <StatusPill tone="done">Built</StatusPill>],
+    ['At a glance rail', 'The heat-map rail (option A) on the per-nine times, with each nine’s day in color, rotation chips, tap to jump and Birdie or familiar colors.', <StatusPill tone="done">Built</StatusPill>],
+    ['Tap a tee time', 'A read-only card: names, players, status, holes, where the group turns or came from, and held or open seats.', <StatusPill tone="done">Built</StatusPill>],
+    ['Course switch in the device panel', <>The prototype’s device panel (bottom right) has a second dropdown in Alt, <strong>Course</strong>: 18 holes, 27 holes or 9 holes. Picking one reloads the same screen on that course, so one link shows the 18-hole sheet and the 27-hole sheet. The collapsed pill names the course too. The 18 and the 27 are still separate sheets: whether the 18 gets the 27’s per-nine layout is open.</>, <StatusPill tone="done">Built</StatusPill>],
+  ]}
+/>
+<P>
+  <DocLink href={altPrototype('tablet', '#/tee-sheet', 'three-nines')}>27-hole sheet in Alt</DocLink>. To send a different setup, use Tee times › Copy link (for example <Code>&amp;intervals=8,12,7&amp;starts=6:00,6:15,6:30</Code>).
+</P>
+
+<SubHead>3 · Register categories</SubHead>
+<DocTable
+  widths={['26%', '54%', '20%']}
+  columns={['Change', 'Detail', 'Status']}
+  rows={[
+    ['Color as a dot', 'Each top-level group has one color (Golf, Golf shop, Snack bar, High speed, Combos), shown as a dot on the group and in the corner of each item tile. Tiles are white instead of tinted, which takes less space and reads faster.', <StatusPill tone="done">Built</StatusPill>],
+    ['Categories always on screen', 'The groups stay visible, so any group is one tap from anywhere: no more back, back, back. Subgroups show as chips above the items, with an “All” chip that lists every subgroup under its heading.', <StatusPill tone="done">Built</StatusPill>],
+    ['Side rail or top pills', <>A Categories switch in the register’s top bar: <strong>Side rail</strong> (default) or <strong>Top pills</strong>. Linkable with <Code>?cats=rail</Code> or <Code>?cats=pills</Code>. Weston is open to either and wants pilot clubs to choose.</>, <StatusPill tone="open">For club feedback</StatusPill>],
+    ['Favorites first', 'The register opens on Favorites: what Register 1 at the pro shop counter rings up most (rounds, range buckets, balls, gloves, tees, water, a sports drink, a hot dog). Sets for the snack bar, range and beverage cart are sketched in code; only the pro shop set is wired.', <StatusPill tone="done">Built</StatusPill>],
+    ['Keypad for a custom order', <>A <strong>Keypad</strong> entry under the groups in the rail (at the end of the pills) opens a full amount pad where the items sit. Cents first, like every amount on the terminal, so 1, 2, 5, 0 reads $12.50. <strong>Ring it under</strong> picks the group that names the line (Snack bar · custom), with an optional description and a quantity. A hardware keyboard keys it too. Raised on the call: the keypad should be close at hand for custom orders. Open item stays in the top bar for credits. Link: <Code>#/register/Keypad</Code>.</>, <StatusPill tone="done">Built</StatusPill>],
+  ]}
+/>
+<P>
+  <DocLink href={altPrototype('tablet', '#/register')}>Register in Alt</DocLink> · <DocLink to="prototypes-alt-register-categories--top-pills">Top pills</DocLink> · <DocLink href={altPrototype('tablet', '#/register/Keypad')}>Keypad</DocLink> · <DocLink to="prototypes-alt-register-categories--keypad">Keypad story</DocLink> · <DocLink to="prototypes-alt-register-categories--large-display">Large display</DocLink>
+</P>
+
+<SubHead>Raised on the call, not built</SubHead>
+<DocTable
+  widths={['30%', '70%']}
+  columns={['Topic', 'Where it stands']}
+  rows={[
+    ['A color for members', 'Birdie shows a color when a customer is a member. Weston raised it as an idea for later, not for now.'],
+    ['Long press, right-click and hover', 'Long press already means multi-select on tablets, and not everyone uses a mouse, so right-click can’t be the only way. With the tablet and a large Windows monitor both in play, this needs its own pass.'],
+    ['Moving items between product groups', 'Weston likes per-register customization but asked whether an item from one product group can show in another. A question for the setup flow (Dec 15 proposal), not built here.'],
+    ['Kiosk layout modules', 'Discussed on the same call for the kiosk prototype, which lives in a separate repo.'],
+  ]}
+/>
+
+<SubHead>Questions for Weston and Grandview</SubHead>
+<DocTable
+  widths={['30%', '70%']}
+  columns={['Question', 'What Alt does today']}
+  rows={[
+    ['A crossover tee time that’s already full', 'When the receiving nine runs slower (Ponds every 8 min into Valley every 10), not every turning group fits. Alt sells that group 9 holes (3 groups on the demo day). The other option is to push it to the next tee time.'],
+    ['Re-rounds outside a rotation', 'Not modeled: outside a rotation every booking is 9 holes. Should an 18 on one nine hold seats on that nine 2 h 08 later?'],
+    ['Rotation by clock or by tee time', 'Rotations are clock windows (8:00–11:52), so a nine that starts at 6:30 has its first turning tee time at 8:06. Should a rotation start at a clock time or a tee time?'],
+    ['Short course', 'The 27-hole view leaves the short course out. Does Grandview have one?'],
+    ['Register groups', 'The five groups are built from the existing product categories (range buckets under Golf shop). They need confirming with the pilot clubs, as does the rail’s side (it sits on the right, the order on the left).'],
+    ['Detail line on the Clover Mini', 'It shows only when there is room. Should staff be able to open it on the smaller screen?'],
+  ]}
+/>
+</Section>
+
+
+<Section title="Alt 0.1 · Forked from the current Birdie" intro="Dec 17, 2026.">
+<DocTable
+  widths={['30%', '50%', '20%']}
+  columns={['Change', 'Detail', 'Status']}
+  rows={[
+    ['Alt created', <>A new edition, <Code>alt</Code>, built on V1 → V2 exactly as merged on Dec 16 (PR #29). On day one it renders the same as the current Birdie.</>, <StatusPill tone="done">Built</StatusPill>],
+    ['Version shown in the prototype', 'The Device panel shows an Alt tag and a Prototype version row; the phone app shows an Alt chip.', <StatusPill tone="done">Built</StatusPill>],
+    ['Start Here › Prototypes', 'A page describing every version: Alt, V1 → V2, Weston Edits, the original port and the original HTML.', <StatusPill tone="done">Built</StatusPill>],
+  ]}
+/>
+</Section>
+
+</DocPage>

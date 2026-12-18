@@ -1,0 +1,177 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, Code, DocButton, DocLink, DocPage, DocTable, Grid, NavCard, P, Pill, ScreenCard, Section, StatusPill, Timeline, altPrototype, archivePrototype, mobilePrototype, referencePrototype, screen, tabletPrototype } from '../docs-kit/docs-kit';
+import { EDITION_LABEL } from '../../pos/edition';
+
+<Meta title="Start Here/Prototypes" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Start Here · Prototypes"
+  title="Every version of the Birdie prototype, and where each one runs."
+  pills={<><Pill tone="brand">2 live lines: Current and Alt</Pill><Pill>5 versions in all</Pill><Pill>Alt 0.2</Pill><Pill>Updated Dec 17, 2026</Pill></>}
+  actions={<><DocButton href={tabletPrototype('#/tee-sheet')}>Open the current tablet</DocButton><DocButton variant="secondary" href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton></>}
+>
+  The prototype now runs as versions. <strong>Current</strong> (V1 → V2) is what the team works from and what reviews are measured against. <strong>Alt</strong> is a new line, forked on Dec 17 from the current one, where the next direction gets tried without touching the current Birdie. Older versions stay openable for comparison.
+</Banner>
+
+<Section title="At a glance" intro="One row per version, newest first. Every version runs from the same dev server and the same code; the URL picks which one you see.">
+<DocTable
+  widths={['17%', '12%', '25%', '23%', '23%']}
+  columns={['Version', 'Status', 'Built from', 'On this machine', 'On GitHub Pages']}
+  rows={[
+    [<strong>{EDITION_LABEL.alt}</strong>, <StatusPill tone="now">New · Dec 17</StatusPill>, 'V1 → V2 as merged on Dec 16 (PR #29), plus the Dec 17 call’s tee sheet and register changes (Alt 0.2).', <><Code>localhost:5185/?edition=alt</Code><br /><Code>/mobile/?edition=alt</Code></>, <><Code>/alt/prototype/</Code><br /><Code>/alt/mobile/</Code><br />after this branch merges</>],
+    [<strong>V1 → V2</strong>, <StatusPill tone="done">Current</StatusPill>, 'Weston Edits plus every destination in v1’s nav. Current on both devices since Nov 26.', <><Code>localhost:5185/</Code><br /><Code>/mobile/</Code></>, <><Code>/prototype/</Code><br /><Code>/mobile/</Code></>],
+    [<strong>Weston Edits</strong>, <StatusPill tone="parked">Superseded</StatusPill>, 'The original port plus Weston’s five rounds of edits (Sep 22 – 29).', <Code>?edition=weston</Code>, 'Old links redirect to Current, which contains all of it.'],
+    [<strong>Original port</strong>, <StatusPill tone="parked">Archive</StatusPill>, 'The HTML prototype, rebuilt as a React app and design system (Aug 12).', <Code>?edition=base&venue=three-nines</Code>, <><Code>/archive/prototype/</Code><br /><Code>/archive/mobile/</Code></>],
+    [<strong>The original HTML</strong>, <StatusPill tone="next">Reference</StatusPill>, 'The single-file prototype Birdie started from. Read-only.', 'Not served locally', <Code>/reference/</Code>],
+  ]}
+/>
+</Section>
+
+<Section title="Each version in detail" intro="What it is, what is in it, and when to use it.">
+<Grid cols={2}>
+<ScreenCard
+  src={screen('tablet-tee-sheet')}
+  badge="Alt"
+  eyebrow="New · forked Dec 17, 2026"
+  title="Alt"
+  links={[
+    { label: 'Tablet (local)', href: altPrototype('tablet', '#/tee-sheet') },
+    { label: 'Phone (local)', href: altPrototype('mobile') },
+    { label: 'Version log', to: 'prototypes-alt-version-log--overview' },
+  ]}
+>
+  <P style={{ marginTop: 0 }}><strong>What it is.</strong> A second line of the prototype, run beside Current. Start new directions here: a redesign, a different layout or a new flow.</P>
+  <P><strong>What is in it today.</strong> Everything in V1 → V2 as merged on Dec 16 (PR #29, <Code>12bad08</Code>), plus Alt 0.2 from the Dec 17 call: a calmer reservation slide-over, booker-only or every-player names, a 27-hole sheet at the three-nines club, and register categories as color dots with Favorites first. See the <DocLink to="prototypes-alt-version-log--overview">Alt version log</DocLink>.</P>
+  <P><strong>How it stays separate.</strong> Anything Alt changes is switched on only in Alt, so Current never sees it. Fixes to the shared parts (data, pricing, the components both use) reach both.</P>
+  <P><strong>How to tell you are in Alt.</strong> The Device panel at the bottom right shows an <strong>Alt</strong> tag, and its Prototype version row reads “Alt”. The phone app’s menu shows an Alt chip.</P>
+</ScreenCard>
+
+<ScreenCard
+  src={screen('tablet-main-nav')}
+  badge="Current"
+  eyebrow="Current · since Nov 26, 2026"
+  title="V1 → V2"
+  links={[
+    { label: 'Tablet', href: tabletPrototype('#/tee-sheet') },
+    { label: 'Phone', href: mobilePrototype() },
+    { label: 'Tablet screen index', to: 'prototypes-tablet-screen-index--overview' },
+  ]}
+>
+  <P style={{ marginTop: 0 }}><strong>What it is.</strong> The Birdie the team works from. Every story under <strong>Prototypes</strong> in the sidebar is this version, and reviews are measured against it.</P>
+  <P><strong>What is in it.</strong> Weston’s edits (golf first, order second: a tee time opens its reservation in a slide-over), plus every destination in v1’s main nav, rebuilt: Pro Shop, Tee Sheet, Court and Bay Sheets, the restaurant (Quick Order, Tabs, Tables, Reservations, Orders & Tips, Table Chart), Customer Search, Settings, Order Lookup, Time Clock, Gift Cards, Events, Inventory, Shift and PIN sign-in. On the handheld: the golf screens, the restaurant, and a bottom bar set by the signed-in role.</P>
+  <P><strong>When to use it.</strong> For anything you would show a club, and as the baseline when comparing Alt.</P>
+</ScreenCard>
+
+<ScreenCard
+  src={screen('tablet-reservation')}
+  eyebrow="Superseded · Sep 22 – 29, 2026"
+  title="Weston Edits"
+  links={[{ label: 'The rounds 1–5 review', to: 'reviews-sep-22-weston-edits-rounds-1-5-summary--overview' }]}
+>
+  <P style={{ marginTop: 0 }}><strong>What it is.</strong> The original port with Weston’s five rounds of edits: rates by name, a customer database, cart signout, punch cards, the 820-wide panel and frozen sheet (round 4), the main nav, readable notes and the order number (round 5).</P>
+  <P><strong>Where it went.</strong> V1 → V2 is built on top of it, so all of it lives on in Current. It still opens with <Code>?edition=weston</Code>; its old Pages links forward to Current.</P>
+</ScreenCard>
+
+<ScreenCard
+  src={screen('archive-tablet-tee-sheet')}
+  eyebrow="Archive · Aug 12, 2026"
+  title="Original port"
+  links={[
+    { label: 'Archived tablet', href: archivePrototype('tablet') },
+    { label: 'Archived phone', href: archivePrototype('mobile') },
+    { label: 'About the archive', to: 'archive-about-the-archive--overview' },
+  ]}
+>
+  <P style={{ marginTop: 0 }}><strong>What it is.</strong> The HTML prototype rebuilt as a design system and a React app: the register, the tee sheet, check-in and payments, every dialog as a story. Its club is the original three nines.</P>
+  <P><strong>When to use it.</strong> To answer “what did it look like before Weston’s rounds”. Its stories are under <strong>Archive</strong>.</P>
+</ScreenCard>
+</Grid>
+
+<div style={{ marginTop: 16 }}>
+<NavCard eyebrow="Reference · read-only" title="The original HTML" href={referencePrototype()} cta="Open the original">
+  The single-file HTML prototype Birdie was ported from, published as-is at <Code>/reference/</Code>. It isn’t a version of this code; it’s the answer to “is this what the original did”.
+</NavCard>
+</div>
+</Section>
+
+<Section title="Alt’s direction" intro="Set by the Dec 17 call with Weston. Every change, with why and where to see it, is in the Alt version log.">
+<DocTable
+  widths={['22%', '78%']}
+  columns={['', 'Alt']}
+  rows={[
+    ['Goal', 'Try the next round of tee sheet and register ideas where Weston can send them to clients (Grandview, the pilot clubs) for feedback, without touching the current Birdie.'],
+    ['What changes', <>A calmer reservation slide-over with more detail on the large display; a switch for booker-only or every-player names on the sheet; a 27-hole sheet with each nine on its own tee times and the rotation spelled out; register categories as color dots, always on screen as a side rail or top pills, with Favorites first.</>],
+    ['What stays the same as Current', 'Everything else: every other screen, the phone, the data, pricing and payments.'],
+    ['Devices', 'Tablet (Clover Mini and the large display). The phone is forked but unchanged so far.'],
+    ['Open questions', 'Full crossover tee times, re-rounds, rotations by clock or tee time, the register groups, and which names staff need on the sheet. Listed in the version log.'],
+  ]}
+/>
+<div style={{ marginTop: 16 }}>
+<NavCard eyebrow="Alt 0.2 · Dec 17" title="Alt version log" to="prototypes-alt-version-log--overview" cta="Open the version log">
+  Every change in Alt, newest first: what it is, why Weston asked for it, links into the prototype and Storybook, and what is still open.
+</NavCard>
+</div>
+</Section>
+
+<Section title="Why a version, not a copy" intro="The choice made on Dec 17, and what it means in practice.">
+<P>
+  Alt is a <strong>version</strong> of the same app, not a duplicated folder. Each part of the prototype asks which version it is in, and only the parts Alt changes behave differently. This is how Weston Edits and V1 → V2 were built too.
+</P>
+<Grid cols={3}>
+  <NavCard eyebrow="1" title="Current can’t break">
+    Every Alt change is switched on only in Alt. Opening <Code>/prototype/</Code> shows exactly what it showed before.
+  </NavCard>
+  <NavCard eyebrow="2" title="No drift">
+    A copy goes stale the day it is made: a fix to the tee sheet would have to be made twice. As a version, a fix to anything shared reaches both lines.
+  </NavCard>
+  <NavCard eyebrow="3" title="Alt can still go anywhere">
+    If the direction is a different screen altogether, Alt gets its own screen and Current keeps its own. A version can diverge as far as a copy can.
+  </NavCard>
+</Grid>
+</Section>
+
+<Section title="How to open any version" intro="The prototype reads three settings from the URL. They combine, for example ?edition=alt&venue=nine&device=quest-handheld.">
+<DocTable
+  widths={['22%', '38%', '40%']}
+  columns={['Setting', 'Values', 'What it does']}
+  rows={[
+    [<Code>?edition=</Code>, <><Code>alt</Code>, <Code>v1v2</Code>, <Code>weston</Code>, <Code>base</Code></>, 'Which version. Left out, the dev server opens Current (V1 → V2); a Pages build opens its own.'],
+    [<Code>?venue=</Code>, <><Code>eighteen</Code>, <Code>nine</Code>, <Code>three-nines</Code></>, 'Which sample club. Current and Alt open at the 18-hole club, the archive at the three nines.'],
+    [<Code>?device=</Code>, <><Code>clover-mini</Code>, <Code>large-display</Code>, <Code>quest-handheld</Code>, …</>, 'Which hardware to draw. The Device panel changes it too, and switching to a phone keeps you in the same version.'],
+  ]}
+/>
+<P>
+  The tablet is at <Code>localhost:5185/</Code> and the phone at <Code>localhost:5185/mobile/</Code>. Screens keep their deep links in every version, so <Code>?edition=alt#/tee-sheet?res=p04_m6</Code> opens that reservation in Alt.
+</P>
+</Section>
+
+<Section title="Version history" intro="All dates 2026.">
+<Timeline
+  items={[
+    { date: 'Aug 12', status: 'done', title: 'Original port', body: 'The HTML prototype rebuilt as a design system and a React prototype, at the three-nines club.', link: { label: 'The archive', to: 'archive-about-the-archive--overview' } },
+    { date: 'Sep 22 – 29', status: 'done', title: 'Weston Edits, rounds 1 to 5', body: 'Golf first, order second. Built as its own version on top of the port.', link: { label: 'The review', to: 'reviews-sep-22-weston-edits-rounds-1-5-summary--overview' } },
+    { date: 'Sep 29 – Oct 6', status: 'done', title: 'V1 → V2', body: 'Every destination in v1’s nav, built on Weston Edits in three waves plus Settings.', link: { label: 'The Oct 2 review', to: 'reviews-oct-2-proposal-review-summary--overview' } },
+    { date: 'Nov 26', status: 'done', title: 'V1 → V2 becomes Current; the port is archived', body: 'Current on the tablet and the phone, with the handheld restaurant. The port moves to /archive/.' },
+    { date: 'Dec 15 – 16', status: 'done', title: 'Dec 15 review proposals', body: 'Register setup and the tee sheet at a glance, proposed in Reviews. They are not in any version yet.', link: { label: 'Dec 15 review', to: 'reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview' } },
+    { date: 'Dec 17', status: 'now', title: 'Alt forked from Current, then Alt 0.2', body: 'A second line for the next direction, then the Dec 17 call’s changes: the slide-over, names on the sheet, the 27-hole sheet and register categories.', link: { label: 'Alt version log', to: 'prototypes-alt-version-log--overview' } },
+  ]}
+/>
+</Section>
+
+<Section title="For engineering" intro="Adding to Alt, or adding a version after it.">
+<DocTable
+  widths={['30%', '70%']}
+  columns={['Where', 'What']}
+  rows={[
+    [<Code>src/pos/edition.tsx</Code>, <>The versions (<Code>Edition</Code>), their names (<Code>EDITION_LABEL</Code>) and the hooks. Gate Alt-only behaviour on <Code>useAlt()</Code>. <Code>useV1V2()</Code> and <Code>useWestonEdits()</Code> are true in Alt, because Alt is built on them.</>],
+    [<Code>hasV1V2(edition)</Code>, <>Use it instead of <Code>edition === 'v1v2'</Code>, so an edition built on V1 → V2 keeps every destination.</>],
+    [<Code>scripts/build-site.mjs</Code>, <>One Pages build per version and device. Alt adds <Code>/alt/prototype/</Code> and <Code>/alt/mobile/</Code>.</>],
+    [<Code>src/stories/SiteLink.tsx</Code>, <>The <Code>alt-tablet</Code> and <Code>alt-mobile</Code> surfaces, so docs link to Alt correctly on this machine and on Pages.</>],
+    ['Stories', <>A story file shows Alt by naming it in its meta: <Code>{"decorators: [withEdition('alt')]"}</Code>. Alt stories will go in their own folder under Prototypes.</>],
+  ]}
+/>
+</Section>
+
+</DocPage>

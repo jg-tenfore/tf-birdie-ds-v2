@@ -16,28 +16,40 @@ import { Stack } from './Stack';
 /** 40px: the smallest target on these screens — it is a touchscreen. */
 export const TOUCH = 40;
 
+/**
+ * The selected segment's fill in the calm (`tonal`) treatment: a light primary tint rather than
+ * solid black. Alt, Dec 17 — the reservation's unpaid rows read as loud as an alert.
+ */
+const SEG_TONAL_ON = { bg: `${md3.primary}26`, fg: md3.onPrimaryContainer } as const;
+
 /** A segmented toggle, each segment a full touch target. */
 export function Seg<T extends string | number>({
   label,
   value,
   options,
   onChange,
+  tone = 'solid',
 }: {
   label: string;
   value: T;
   options: Array<{ value: T; label: string; icon?: string }>;
   onChange: (v: T) => void;
+  /** `solid` (default): the selected segment is black. `tonal`: a light tint (Alt). */
+  tone?: 'solid' | 'tonal';
 }) {
+  const tonal = tone === 'tonal';
   return (
     <Stack direction="row" role="group" aria-label={label} sx={{ border: `1.5px solid ${md3.outlineVariant}`, borderRadius: `${radius.sm}px`, overflow: 'hidden', flexShrink: 0, bgcolor: '#fff' }}>
       {options.map((o) => {
         const on = o.value === value;
+        const bg = on ? (tonal ? SEG_TONAL_ON.bg : md3.onSurface) : 'transparent';
+        const fg = on ? (tonal ? SEG_TONAL_ON.fg : '#fff') : tonal ? md3.onSurfaceVariant : md3.onSurface;
         return (
           <ButtonBase
             key={String(o.value)}
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            sx={{ minWidth: 44, height: TOUCH - 3, px: 1.25, gap: 0.5, fontSize: 13, fontWeight: 800, bgcolor: on ? md3.onSurface : 'transparent', color: on ? '#fff' : md3.onSurface }}
+            sx={{ minWidth: 44, height: TOUCH - 3, px: 1.25, gap: 0.5, fontSize: 13, fontWeight: tonal && !on ? 700 : 800, bgcolor: bg, color: fg }}
           >
             {o.icon && <Icon name={o.icon} size={16} />}
             {o.label}

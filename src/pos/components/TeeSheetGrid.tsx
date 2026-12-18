@@ -8,7 +8,8 @@ import { openRuns } from '../logic/openings';
 import { dayBookings, timeRowKey, visibleCourses } from '../state/pos-store';
 import { usePos } from '../state/PosProvider';
 import type { Booking, Course, TimeSlot } from '../types';
-import { useV1V2 } from '../edition';
+import { useAlt, useV1V2 } from '../edition';
+import { playerName } from '../logic/reservation';
 import { CourseInfoCallout } from './CourseInfoCallout';
 import { Icon, MemberDot } from './primitives';
 import { Stack } from './Stack';
@@ -847,6 +848,8 @@ function BookingChip({ booking, compact }: { booking: Booking; compact: boolean 
   const isMultiSelected = state.multiSelectIds.includes(booking.id);
   const isBlock = booking.pay === 'block';
   const isEvent = booking.pay === 'event';
+  // Alt, Dec 17: "Every player" in the sheet settings (or `?names=all`) names the whole group.
+  const everyName = useAlt() && state.settings.sheetNames === 'all' && !isBlock && !isEvent && booking.players > 1;
 
   return (
     <Box
@@ -892,9 +895,13 @@ function BookingChip({ booking, compact }: { booking: Booking; compact: boolean 
         {!isBlock && !isEvent && <MemberDot phone={booking.phone} size={6} />}
         {isBlock && <Icon name="block" size={11} />}
         {isEvent && <Icon name="emoji_events" size={11} />}
-        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {booking.name}
-        </Box>
+        {everyName ? (
+          <EveryPlayerNames booking={booking} />
+        ) : (
+          <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {booking.name}
+          </Box>
+        )}
       </Stack>
 
       {!compact && (
@@ -928,6 +935,34 @@ function BookingChip({ booking, compact }: { booking: Booking; compact: boolean 
           )}
         </Stack>
       )}
+    </Box>
+  );
+}
+
+/**
+ * Every player's name across a booking block (Alt, Dec 17) — one column per player, matching the
+ * slots the block spans, the booker first. Each name gives way with "…" on its own, so a long one
+ * never pushes the others off; on the large display's wider slots most fit whole.
+ */
+function EveryPlayerNames({ booking: b }: { booking: Booking }) {
+  return (
+    <Box data-every-player-names sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
+      {Array.from({ length: b.players }, (_, i) => (
+        <Box
+          key={i}
+          component="span"
+          title={playerName(b, i)}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            ...(i > 0 && { pl: '5px', ml: '4px', borderLeft: '1px solid currentColor', borderLeftColor: 'color-mix(in srgb, currentColor 35%, transparent)' }),
+          }}
+        >
+          {playerName(b, i)}
+        </Box>
+      ))}
     </Box>
   );
 }

@@ -137,13 +137,13 @@ const tabletHref = () =>
 
 /**
  * Which Birdie this is: the current phone is V1 → V2 — Weston's edits plus the restaurant — and
- * the archive is the original port. A page opened with `?edition=weston` says so.
+ * the archive is the original port. A page opened with `?edition=weston` or `?edition=alt` says so.
  */
 function EditionLabel() {
   return (
     <Stack direction="row" gap={0.75} sx={{ mt: 1.25 }}>
       <Chip
-        label={buildEdition() === 'weston' ? 'Weston Edits' : 'Current · V1 → V2'}
+        label={{ weston: 'Weston Edits', alt: 'Alt' }[buildEdition() as 'weston' | 'alt'] ?? 'Current · V1 → V2'}
         size="small"
         color="primary"
         variant="filled"

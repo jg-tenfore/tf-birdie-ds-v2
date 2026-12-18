@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocButton, DocPage, Pill } from '../docs-kit/docs-kit';
+import { altPrototype } from '../docs-kit/docs-kit';
+import { FlowAreaMaps } from './flow-area';
+import { EDGE_CASES, FLOWS } from './flow-journeys';
+
+<Meta title="Prototypes/Alt/Flows/Register sales" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Prototypes · Alt · Flows"
+  title="Register sales"
+  pills={<><Pill tone="brand">{FLOWS.register.tablet.length} flows</Pill><Pill>{EDGE_CASES.register.length} edge cases</Pill><Pill>Tablet and phone, separate maps</Pill></>}
+  actions={<><DocButton href={altPrototype('tablet', '#/register')}>Open Alt on the tablet</DocButton><DocButton variant="secondary" href={altPrototype('mobile')}>Open Alt on the phone</DocButton><DocButton variant="secondary" to="prototypes-alt-flows-overview--overview">All flows</DocButton></>}
+>
+  A retail sale, the keypad and Open item (Alt), split payment, refunds and voids, and gift cards. Most of this is tablet only today; the phone maps say where. Each map is built from real Alt screens; click one to see it large and open it.
+</Banner>
+
+<FlowAreaMaps area="register" />
+
+</DocPage>

@@ -227,9 +227,11 @@ const preview: Preview = {
       storySort: {
         order: [
           'Start Here',
-          ['Overview', 'Style guide', 'Devices', 'Buck and Birdie', 'Process & roadmap', 'How to review', 'Deep links', '*'],
+          ['Overview', 'Prototypes', 'Style guide', 'Devices', 'Buck and Birdie', 'Process & roadmap', 'How to review', 'Deep links', '*'],
           'Prototypes',
           [
+            'Alt',
+            ['Version log', 'Flows', ['Overview', 'Golf at the counter', 'Register sales', 'Credits and accounts', 'Food and drink on the handheld', '*'], 'Reservation slide-over', '27-hole tee sheet', 'Register categories', '*'],
             'Tablet',
             [
               'Screen index',

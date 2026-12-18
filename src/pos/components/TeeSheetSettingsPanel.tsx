@@ -1,6 +1,7 @@
 import { Box, ButtonBase, Switch, Typography } from '@mui/material';
 import { md3, radius } from '../../theme/tokens';
 import { usePos } from '../state/PosProvider';
+import { useAlt } from '../edition';
 import type { TeeSheetSettings } from '../types';
 import { Icon, SectionLabel } from './primitives';
 import { Stack } from './Stack';
@@ -57,6 +58,7 @@ export function TeeSheetSettingsPanel({ onClose }: { onClose: () => void }) {
 export function TeeSheetSettingsBody() {
   const { state, dispatch, toast } = usePos();
   const s = state.settings;
+  const alt = useAlt();
 
   const set = <K extends keyof TeeSheetSettings>(key: K, val: TeeSheetSettings[K], msg?: string) => {
     dispatch({ type: 'patchSettings', patch: { [key]: val } as Partial<TeeSheetSettings> });
@@ -79,6 +81,22 @@ export function TeeSheetSettingsBody() {
           onChange={(v) => set('hideEmpty', v, v ? 'Empty rows hidden' : 'Showing all rows')}
         />
       </Group>
+
+      {/* Alt, Dec 17: Weston wants clubs' feedback on whether the counter needs every player's
+          name on the sheet or just the booker's. Also `?names=all` in a link. */}
+      {alt && (
+        <Group icon="badge" color={md3.secondary} label="Names on the sheet">
+          <Segmented
+            label="Each booking shows"
+            value={s.sheetNames ?? 'booker'}
+            options={[
+              { label: 'Booker only', value: 'booker' },
+              { label: 'Every player', value: 'all' },
+            ]}
+            onChange={(v) => set('sheetNames', v, v === 'all' ? 'Showing every player' : 'Showing the booker only')}
+          />
+        </Group>
+      )}
 
       <Group icon="schedule" color="#16a34a" label="Grid">
         <Segmented

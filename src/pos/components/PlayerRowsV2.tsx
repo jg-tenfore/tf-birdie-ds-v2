@@ -33,6 +33,7 @@ import { MembershipChips, RoundStatusChip } from './SeatChips';
 import { Seg, TOUCH, TouchButton } from './Touch';
 import { Icon, SectionLabel } from './primitives';
 import { Stack } from './Stack';
+import { useAlt } from '../edition';
 
 /**
  * The reservation's players, V1 → V2 (100226 · Player rows v2, approved Oct 3).
@@ -53,7 +54,7 @@ import { Stack } from './Stack';
  * the panel, and the row reads *On order ✓*. **⋯** is only for changing something — Change golfer,
  * the rate, the tee fee, a cart key, No-show, Take off the order, Remove. Everything is touch-sized.
  */
-export function PlayerRowsV2({ booking: b }: { booking: Booking }) {
+export function PlayerRowsV2({ booking: b, detail = false }: { booking: Booking; detail?: boolean }) {
   const { state, dispatch, toast } = usePos();
   const course = state.courses.find((c) => c.id === b.course);
   const cap = maxPlayers(b, course, dayBookings(state));
@@ -130,7 +131,7 @@ export function PlayerRowsV2({ booking: b }: { booking: Booking }) {
       </Stack>
 
       {b.playerStates.map((_, i) => (
-        <PlayerRowV2 key={i} booking={b} index={i} onOrder={onOrder.includes(i)} open={openSeat === i} onToggle={() => setOpenSeat(openSeat === i ? null : i)} />
+        <PlayerRowV2 key={i} booking={b} index={i} detail={detail} onOrder={onOrder.includes(i)} open={openSeat === i} onToggle={() => setOpenSeat(openSeat === i ? null : i)} />
       ))}
 
       {b.players < cap && (
@@ -176,8 +177,25 @@ function RateLine({ name, amount, note }: { name: string; amount: number; note?:
 
 // ─── One player ─────────────────────────────────────────────────────────────
 
-function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { booking: Booking; index: number; onOrder: boolean; open: boolean; onToggle: () => void }) {
+function PlayerRowV2({
+  booking: b,
+  index: i,
+  detail,
+  onOrder,
+  open,
+  onToggle,
+}: {
+  booking: Booking;
+  index: number;
+  /** Alt, on a tall panel: the expanded detail line under the sale. */
+  detail: boolean;
+  onOrder: boolean;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const { state, dispatch, toast } = usePos();
+  // Alt (Dec 17): one calm treatment for every card — see `ALT_CARD` below.
+  const alt = useAlt();
   const roster = useGolferRoster();
   const rates = rateContext(state);
   const p = b.playerStates[i];
@@ -208,8 +226,9 @@ function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { bookin
         mb: 1,
         p: '8px 12px',
         borderRadius: `${radius.md}px`,
-        bgcolor: onOrder ? '#ecfdf3' : adjusted ? reservationPanel.adjusted.bg : md3.surfaceContainer,
-        borderLeft: `4px solid ${accent}`,
+        bgcolor: onOrder ? '#ecfdf3' : adjusted ? reservationPanel.adjusted.bg : alt ? ALT_CARD.bg : md3.surfaceContainer,
+        // Alt: no colour per player — they are one reservation. A hairline instead of the rail.
+        ...(alt ? { border: `1px solid ${ALT_CARD.border}` } : { borderLeft: `4px solid ${accent}` }),
         outline: onOrder ? `1.5px solid ${md3.primary}` : adjusted ? `1px solid ${reservationPanel.adjusted.border}` : 'none',
         opacity: p.noShow ? 0.6 : 1,
       }}
@@ -222,7 +241,18 @@ function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { bookin
           sx={{ gap: 0.875, borderRadius: `${radius.sm}px`, flexShrink: 0, minHeight: TOUCH }}
         >
           <Box
-            sx={{ width: 32, height: 32, borderRadius: '50%', bgcolor: accent, color: md3.onPrimary, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: '50%',
+              bgcolor: alt ? ALT_CARD.avatarBg : accent,
+              color: alt ? ALT_CARD.avatarFg : md3.onPrimary,
+              fontSize: 12,
+              fontWeight: 800,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             {initials(name)}
           </Box>
@@ -262,12 +292,14 @@ function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { bookin
         <Stack direction="row" alignItems="center" gap={1} sx={{ mt: 0.5, minHeight: TOUCH }}>
           <Box sx={{ opacity: editable ? 1 : 0.55, pointerEvents: editable ? undefined : 'none', display: 'flex', gap: 1 }}>
             <Seg
+              tone={alt ? 'tonal' : 'solid'}
               label={`${name}: holes`}
               value={holes}
               options={holeOptions.filter((h) => seatCanSwitchHoles(b, i, h as 9 | 18, ctx) || h === holes).map((h) => ({ value: h, label: `${h}` }))}
               onChange={(h) => patch(setPlayerHoles(b, i, h as 9 | 18))}
             />
             <Seg
+              tone={alt ? 'tonal' : 'solid'}
               label={`${name}: transport`}
               value={playerTransport(b, i)}
               options={[
@@ -296,7 +328,8 @@ function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { bookin
             </TouchButton>
           ) : (
             <TouchButton
-              tone="filled"
+              // Alt: outlined, so the footer's Check in & pay stays the one strong action.
+              tone={alt ? 'outline' : 'filled'}
               icon="add_shopping_cart"
               label={`Add ${name}`}
               disabled={!editable}
@@ -309,6 +342,8 @@ function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { bookin
           <TouchButton tone={open ? 'outline' : 'ghost'} icon="more_horiz" label={open ? `Close ${name}'s options` : `More for ${name}`} onClick={onToggle} />
         </Stack>
       )}
+      {alt && detail && <PlayerDetailLine booking={b} index={i} />}
+
       {p.noShow && (
         <Stack direction="row" alignItems="center" justifyContent="flex-end" sx={{ mt: 0.5 }}>
           <TouchButton tone={open ? 'outline' : 'ghost'} icon="more_horiz" label={open ? `Close ${name}'s options` : `More for ${name}`} onClick={onToggle} />
@@ -370,4 +405,92 @@ function PlayerRowV2({ booking: b, index: i, onOrder, open, onToggle }: { bookin
       )}
     </Box>
   );
+}
+
+// ─── Alt (Dec 17, 2026) ─────────────────────────────────────────────────────
+
+/**
+ * Alt's player card: one neutral treatment for every player.
+ *
+ * Weston relayed a colleague's read of the slide-over — "loud", the colours off-putting. Each card
+ * had its own colour (avatar and left rail), but the players are one reservation, so a colour per
+ * person carried nothing and added noise. The booker is still marked by BOOKER.
+ */
+const ALT_CARD = {
+  bg: md3.surface,
+  border: md3.outlineVariant,
+  avatarBg: md3.surfaceHighest,
+  avatarFg: md3.onSurfaceVariant,
+} as const;
+
+/**
+ * Alt, on a tall panel (the large display): what the record already says about this player, on
+ * one more line — so the room under the cards is used rather than left empty.
+ *
+ * Only what exists on the customer record, the seat and the booking's guest entry. Phone and email
+ * stay in the header, once, as Weston asked.
+ */
+function PlayerDetailLine({ booking: b, index: i }: { booking: Booking; index: number }) {
+  const { state } = usePos();
+  const record = seatRecord(b, i, state.customerEdits);
+  const p = b.playerStates[i];
+  const hcp = b.guests?.[i]?.hcp;
+  const items: Array<{ label: string; value: string; tone?: 'warn' }> = [];
+
+  if (record) {
+    items.push({ label: 'Customer ID', value: record.id });
+    const [first, ...more] = record.memberships;
+    if (first) items.push({ label: 'Membership', value: `${first.name} · until ${first.expires}${more.length ? ` · +${more.length} more` : ''}` });
+    if (record.customerTypes.length) items.push({ label: record.customerTypes.length > 1 ? 'Types' : 'Type', value: record.customerTypes.join(', ') });
+  }
+  if (hcp != null && hcp !== '') items.push({ label: 'Handicap', value: String(hcp) });
+  if (record) {
+    if (record.teeTimes.length) items.push({ label: 'Rounds on record', value: String(record.teeTimes.length) });
+    const last = lastRoundBefore(record.teeTimes.map((t) => t.date), b.date);
+    if (last) items.push({ label: 'Last round', value: last });
+    if (record.rewardsBalance > 0) items.push({ label: 'Rewards', value: `+${record.rewardsBalance}` });
+    const punch = record.punchCards.find((c) => c.remaining > 0);
+    if (punch) items.push({ label: 'Punch card', value: `${punch.remaining} of ${punch.total} left` });
+    const gift = record.giftCards.reduce((s, c) => s + c.balance, 0);
+    if (gift > 0) items.push({ label: 'Gift cards', value: money(gift) });
+    if (record.cardOnFile) items.push({ label: 'Card', value: `•••• ${record.cardOnFile}` });
+    if (record.balance > 0) items.push({ label: 'Owes', value: money(record.balance), tone: 'warn' });
+  }
+  if (p?.cartKey != null) items.push({ label: 'Cart key', value: String(p.cartKey) });
+
+  return (
+    <Box
+      data-player-detail={i}
+      sx={{ mt: 0.75, pt: 0.75, borderTop: `1px dashed ${md3.outlineVariant}`, display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, alignItems: 'baseline' }}
+    >
+      {record ? (
+        items.map((it) => (
+          <Box key={it.label} component="span" sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.625, minWidth: 0 }}>
+            <Box component="span" sx={{ fontSize: 11, fontWeight: 700, color: md3.outline }}>
+              {it.label}
+            </Box>
+            <Box component="span" sx={{ fontSize: 12.5, fontWeight: 600, color: it.tone === 'warn' ? md3.error : md3.onSurface }}>
+              {it.value}
+            </Box>
+          </Box>
+        ))
+      ) : (
+        <Typography sx={{ fontSize: 12, color: md3.outline }}>
+          Not linked to a customer yet · tap the name to find them
+          {items.length ? ` · ${items.map((it) => `${it.label} ${it.value}`).join(' · ')}` : ''}
+        </Typography>
+      )}
+    </Box>
+  );
+}
+
+/** The latest `MM/DD/YYYY …` date on or before `day` (`YYYY-MM-DD`), as `MM/DD/YYYY`. */
+function lastRoundBefore(dates: string[], day: string): string | null {
+  const key = (d: string) => {
+    // Roster records write `5/3/2026`, the database `05/03/2026` — pad both to compare.
+    const [m, dd, y] = d.split(' ')[0].split('/');
+    return `${y}-${m.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+  };
+  const past = dates.filter((d) => key(d) <= day).sort((a, z) => key(z).localeCompare(key(a)));
+  return past[0]?.split(' ')[0] ?? null;
 }

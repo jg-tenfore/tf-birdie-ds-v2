@@ -28,9 +28,35 @@ import type { VenueId } from './data/venues';
  * edits differ, so the same component serves both and one change can't drift into two
  * copies. Once Weston signs off, making `weston` the default is a one-line change here.
  */
-export type Edition = 'base' | 'weston' | 'v1v2';
+export type Edition = 'base' | 'weston' | 'v1v2' | 'alt';
 
-export const isEdition = (v: string): v is Edition => v === 'base' || v === 'weston' || v === 'v1v2';
+export const EDITIONS = ['base', 'weston', 'v1v2', 'alt'] as const satisfies readonly Edition[];
+
+export const isEdition = (v: string): v is Edition => (EDITIONS as readonly string[]).includes(v);
+
+/**
+ * How each edition is named to people: in the prototype's Device panel and in Storybook's
+ * **Start Here › Prototypes**, which describes every version in full.
+ */
+export const EDITION_LABEL = {
+  base: 'Original port',
+  weston: 'Weston Edits',
+  v1v2: 'V1 → V2 (current)',
+  alt: 'Alt',
+} as const satisfies Record<Edition, string>;
+
+/**
+ * **Alt** (forked Dec 17, 2026) — a second line of the prototype, run beside the current one.
+ *
+ * It starts as an exact copy of V1 → V2: it inherits every Weston edit and every migrated
+ * destination (`useWestonEdits()` and `useV1V2()` are true in it), so on day one the two render
+ * the same. What only Alt does is gated on `useAlt()`, and the current Birdie is untouched by it.
+ * Served at `/alt/prototype/` and `/alt/mobile/` on Pages, `?edition=alt` on the dev server.
+ */
+export const ALT_EDITION: Edition = 'alt';
+
+/** True for V1 → V2 and every edition built on it (Alt). Use this, not `=== 'v1v2'`. */
+export const hasV1V2 = (e: Edition): boolean => e === 'v1v2' || e === 'alt';
 
 /**
  * The **current** Birdie, per surface (decided Nov 26, 2026).
@@ -100,8 +126,14 @@ export function useEdition(): Edition {
  */
 export const useWestonEdits = (): boolean => {
   const e = useEdition();
-  return e === 'weston' || e === 'v1v2';
+  return e === 'weston' || hasV1V2(e);
 };
 
-/** True only in V1 → V2 — for the destinations and behaviour Weston Edits does not have. */
-export const useV1V2 = (): boolean => useEdition() === 'v1v2';
+/**
+ * True in V1 → V2 and in Alt, which is built on it — for the destinations and behaviour Weston
+ * Edits does not have.
+ */
+export const useV1V2 = (): boolean => hasV1V2(useEdition());
+
+/** True only in Alt — for what the Alt line changes. The current Birdie never sees it. */
+export const useAlt = (): boolean => useEdition() === 'alt';

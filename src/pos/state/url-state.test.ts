@@ -8,7 +8,7 @@ import { createInitialState, reducer } from './pos-store';
 import type { Modal, PosState } from './pos-store';
 import { demoBookings } from './scenarios';
 import { seatRecord } from '../logic/seat-pricing';
-import { hashToState, isNavigation, stateToHash } from './url-state';
+import { hashToState, isNavigation, stateToHash, withPageNames } from './url-state';
 
 /**
  * The deep-link codec.
@@ -202,6 +202,24 @@ describe('tee-sheet chrome', () => {
     const patch = hashToState('#/tee-sheet?compact=1&hide-empty=1');
     expect(patch.settings?.compactMode).toBe(true);
     expect(patch.settings?.hideEmpty).toBe(true);
+  });
+
+  it("round-trips Alt's every-player names, and ignores them in other editions", () => {
+    const g = globalThis as { __BIRDIE_EDITION__?: string };
+    const was = g.__BIRDIE_EDITION__;
+    try {
+      g.__BIRDIE_EDITION__ = 'v1v2';
+      expect(hashToState('#/tee-sheet?names=all').settings).toBeUndefined();
+      g.__BIRDIE_EDITION__ = 'alt';
+      expect(hashToState('#/tee-sheet?names=all').settings?.sheetNames).toBe('all');
+      expectStable({ view: 'tee', teeSheetMode: 'cal', leftPanelCollapsed: true, settings: { ...createInitialState().settings, sheetNames: 'all' } });
+      // Before the hash works too, on first load.
+      expect(withPageNames('#/tee-sheet', '?edition=alt&names=all')).toBe('#/tee-sheet?names=all');
+      expect(withPageNames('#/tee-sheet?res=p36', '?names=all')).toBe('#/tee-sheet?res=p36&names=all');
+      expect(withPageNames('#/tee-sheet', '?edition=alt')).toBe('#/tee-sheet');
+    } finally {
+      g.__BIRDIE_EDITION__ = was;
+    }
   });
 
   it('round-trips list filters', () => {

@@ -1,6 +1,7 @@
 import type { SvgIconComponent } from '@mui/icons-material';
 // Reviews › Dec 15, Justin’s proposal: register layout setup.
 import Percent from '@mui/icons-material/Percent';
+import Star from '@mui/icons-material/Star';
 import DashboardCustomize from '@mui/icons-material/DashboardCustomize';
 import TabletAndroid from '@mui/icons-material/TabletAndroid';
 import Smartphone from '@mui/icons-material/Smartphone';
@@ -306,6 +307,7 @@ export const ICONS: Record<string, SvgIconComponent> = {
   forum: Forum,
   fullscreen: Fullscreen,
   golf_course: GolfCourse,
+  star: Star,
   group: Group,
   groups: Groups,
   history: History,
