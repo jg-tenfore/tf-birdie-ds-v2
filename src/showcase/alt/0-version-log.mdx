@@ -8,7 +8,7 @@ import { Banner, Code, DocButton, DocLink, DocPage, DocTable, Grid, NavCard, P, 
 <Banner
   eyebrow="Prototypes · Alt"
   title="Alt version log"
-  pills={<><Pill tone="brand">Alt 0.2</Pill><Pill>From the Dec 17 call</Pill><Pill>Updated Dec 17, 2026</Pill></>}
+  pills={<><Pill tone="brand">Alt 0.2</Pill><Pill>From the Dec 17 call</Pill><Pill>Updated Dec 18, 2026</Pill></>}
   actions={<><DocButton href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton><DocButton variant="secondary" to="start-here-prototypes--overview">Every prototype version</DocButton></>}
 >
   Everything Alt changes, newest first, with why it changed and where to see it. Alt is a second line of the prototype, forked from the current Birdie (V1 → V2) on Dec 17. The current Birdie is unchanged by anything here.
@@ -22,6 +22,9 @@ import { Banner, Code, DocButton, DocLink, DocPage, DocTable, Grid, NavCard, P, 
   </NavCard>
   <NavCard eyebrow="Tee sheet · 27 holes" title="A 27-hole sheet to send to Grandview" to="prototypes-alt-27-hole-tee-sheet--default-day" cta="See it in Storybook">
     Weston asked for a prototype of the at-a-glance view to get a client’s reaction, with the rotation easier to read and each nine on its own tee times.
+  </NavCard>
+  <NavCard eyebrow="Tee sheet · every course" title="At a glance on the 27, the 18 and the 9" to="prototypes-alt-27-hole-tee-sheet--eighteen-holes" cta="See it in Storybook">
+    Dec 18: a floating At a glance button on every course turns on the rotation view and the heat map under the same toolbar; off brings back the bookable sheet.
   </NavCard>
   <NavCard eyebrow="Register" title="Categories always on screen" to="prototypes-alt-register-categories--side-rail-favorites" cta="See it in Storybook">
     Weston preferred color dots and wanted to stop going back, back, back between groups. He wants pilot clubs to choose between a side rail and top pills.
@@ -54,17 +57,18 @@ import { Banner, Code, DocButton, DocLink, DocPage, DocTable, Grid, NavCard, P, 
   widths={['26%', '54%', '20%']}
   columns={['Change', 'Detail', 'Status']}
   rows={[
-    ['All three nines, side by side', 'Ponds, Valley and Rolling in one view, as Weston preferred over one nine at a time. Opens in Alt at the three-nines club.', <StatusPill tone="done">Built</StatusPill>],
+    ['All three nines, side by side', 'Ponds, Valley and Rolling in one view, as Weston preferred over one nine at a time. Since Dec 18 it opens from At a glance (below).', <StatusPill tone="done">Built</StatusPill>],
     ['Each nine on its own tee times', 'Default: Ponds every 8 min from 6:00, Valley every 10 min from 6:00, Rolling every 8 min from 6:30. The sheet is drawn to one clock, so the same time sits at the same height on every nine, and each row shows its own tee time. A Tee times control sets each nine’s interval (7–12 min) and first tee time, with a link to copy.', <StatusPill tone="done">Built</StatusPill>],
     ['The rotation, spelled out', <>A “Rotation today” strip lists each rotation (“Ponds → Valley 6:00–9:52 AM · crossovers on Valley 8:10 AM–12:00 PM”) and marks the one in force where you are looking. Each nine’s header says what it is doing at that point (“Turning to Valley · until 9:52 AM”, “Crossovers from Rolling”, “9 holes only from 3:00 PM”) and what comes next. It updates as you scroll.</>, <StatusPill tone="done">Built</StatusPill>],
     ['Turning groups, crossovers and holds you can tell apart', 'Weston found the old crossover tints too faint to read. Turning 18s now carry a tab in the receiving nine’s color with where and when they turn (“18H → VAL 8:20”); crossovers are solid stripes in the sending nine’s color (“FROM ROLLING 10:30”); held seats are hatched and say HOLD; the crossover window is outlined and labeled.', <StatusPill tone="done">Built</StatusPill>],
-    ['At a glance rail', 'The heat-map rail (option A) on the per-nine times, with each nine’s day in color, rotation chips, tap to jump and Birdie or familiar colors.', <StatusPill tone="done">Built</StatusPill>],
+    ['At a glance rail', 'The heat-map rail (option A) on the per-nine times, with each nine’s day in color, rotation chips, tap to jump and Birdie or familiar colors. Dec 18: the instruction box under the map is gone; hovering a cell names it.', <StatusPill tone="done">Built</StatusPill>],
+    ['At a glance on every course (Dec 18)', <>An <strong>At a glance</strong> button floating at the bottom right of the tee sheet, on every course, turns on this view under the sheet’s own toolbar, which does not change: each nine on its own tee times, the rotation colors, the Rotation today strip and the heat-map rail. On the 18 the Front 9’s morning 18s turn to the Back 9, which holds seats for them; on the 9 an 18 goes round twice, so the first tee holds seats for second nines. Turn it off (the same button, or the rail’s close) and the normal bookable sheet comes back. Linkable with <Code>glance=on</Code>. The view is read-only and runs on its own invented, rotation-planned day, because the bookable day does not plan turns yet.</>, <StatusPill tone="done">Built</StatusPill>],
     ['Tap a tee time', 'A read-only card: names, players, status, holes, where the group turns or came from, and held or open seats.', <StatusPill tone="done">Built</StatusPill>],
-    ['Course switch in the device panel', <>The prototype’s device panel (bottom right) has a second dropdown in Alt, <strong>Course</strong>: 18 holes, 27 holes or 9 holes. Picking one reloads the same screen on that course, so one link shows the 18-hole sheet and the 27-hole sheet. The collapsed pill names the course too. The 18 and the 27 are still separate sheets: whether the 18 gets the 27’s per-nine layout is open.</>, <StatusPill tone="done">Built</StatusPill>],
+    ['Course switch in the device panel', <>The prototype’s device panel (bottom right) has a second dropdown in Alt, <strong>Course</strong>: 18 holes, 27 holes or 9 holes. Picking one reloads the same screen on that course, so one link shows the 18-hole sheet and the 27-hole sheet. The collapsed pill names the course too. Since Dec 18 every course gets the 27’s layout through At a glance.</>, <StatusPill tone="done">Built</StatusPill>],
   ]}
 />
 <P>
-  <DocLink href={altPrototype('tablet', '#/tee-sheet', 'three-nines')}>27-hole sheet in Alt</DocLink>. To send a different setup, use Tee times › Copy link (for example <Code>&amp;intervals=8,12,7&amp;starts=6:00,6:15,6:30</Code>).
+  At a glance on the <DocLink href={altPrototype('tablet', '#/tee-sheet?glance=on', 'three-nines')}>27</DocLink>, the <DocLink href={altPrototype('tablet', '#/tee-sheet?glance=on')}>18</DocLink> and the <DocLink href={altPrototype('tablet', '#/tee-sheet?glance=on', 'nine')}>9</DocLink>. To send a different setup, use Tee times › Copy link (for example <Code>&amp;intervals=8,12,7&amp;starts=6:00,6:15,6:30</Code>).
 </P>
 
 <SubHead>3 · Register categories</SubHead>

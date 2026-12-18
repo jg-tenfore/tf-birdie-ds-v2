@@ -362,6 +362,8 @@ const preview: Preview = {
           ],
           'Reviews',
           [
+            'Dec 18 – Everything in Alt',
+            ['Summary', 'Before and after', 'Decision log', '*'],
             'Dec 15 – Feedback from the Dec 11 catchup',
             ['Summary', '1. Pro Shop like Quick Order', '2. Handheld without the rainbow', '3. The order beside the tee sheet', '4. A calmer tee sheet', 'Today vs proposal', 'By person', ['Overview', 'Weston', 'Jarrette', 'Jonathan'], 'Justin’s proposal', ['Overview', 'A · Register pages', 'B · Club categories', 'C · Register profiles', 'D · Handheld terminal'], 'Tee sheet at a glance', ['Overview', 'A · Heat map rail', 'B · Busy by hour', 'C · Find an opening'], '*'],
             'Oct 2 – Proposal review',

@@ -126,6 +126,12 @@ export interface TeeSheetSettings {
    * asking clubs whether the counter needs every name or just the booker's.
    */
   sheetNames?: 'booker' | 'all';
+  /**
+   * At a glance (Alt, Dec 18, 2026): the tee sheet's rotation view: each nine on its own tee times,
+   * crossovers and held seats in each nine's color, the day's rotation and the heat-map rail. On
+   * every course (27, 18, 9). Off, or absent, is the normal bookable sheet. `?glance=on` in a link.
+   */
+  glance?: boolean;
 }
 
 // ─── Bookings ───────────────────────────────────────────────────────────────

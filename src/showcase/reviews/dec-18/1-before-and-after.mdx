@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocButton, DocLink, DocPage, Pill, Section, altPrototype } from '../../../stories/docs-kit/docs-kit';
+import { ChangeCards } from './ChangeCards';
+
+<Meta title="Reviews/Dec 18 – Everything in Alt/Before and after" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 18, 2026"
+  title="Before and after"
+  pills={<><Pill tone="brand">17 changes</Pill><Pill>Dec 17 call with Weston</Pill><Pill>Justin · Dec 17</Pill><Pill>Justin · Dec 18</Pill></>}
+  actions={<><DocButton href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton><DocLink to="reviews-dec-18-everything-in-alt-summary--overview">Summary</DocLink><DocLink to="reviews-dec-18-everything-in-alt-decision-log--overview">Decision log</DocLink></>}
+>
+  Every change in Alt, area by area. <b>Before</b> is the current Birdie (V1 → V2), or Alt as it stood on Dec 17 for the changes made on Dec 18; the 27-hole changes start from the Dec 16 proposal Weston reviewed on the call. <b>After</b> is Alt today. Each card says where the change came from, why it was made and what was decided on the way. Click a picture to see it full size; <b>Open it</b> goes to the live screen.
+</Banner>
+
+<Section title="Change by change">
+<ChangeCards />
+</Section>
+
+</DocPage>

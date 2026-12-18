@@ -29,8 +29,6 @@ import { useEventBookings } from './state/use-event-bookings';
 import { useEmptyRail } from './state/use-empty-rail';
 import { TeeSheetSidebar } from './components/TeeSheetSidebar';
 import { TeeSheetView } from './components/TeeSheetView';
-// Alt, Dec 17: the 27-hole sheet (per-nine tee times, rotations spelled out) at the three nines.
-import { TwentySevenTeeSheet } from './alt/twenty-seven/TwentySevenTeeSheet';
 import { ModalHost } from './modals/ModalHost';
 
 /**
@@ -50,7 +48,7 @@ import type { PosState } from './state/pos-store';
 import { PosProvider, usePos } from './state/PosProvider';
 import { useUrlSync } from './state/useUrlSync';
 import { useDemoDayFill } from './state/use-demo-day-fill';
-import { EditionProvider, useAlt, useV1V2, useWestonEdits } from './edition';
+import { EditionProvider, useV1V2, useWestonEdits } from './edition';
 import type { Edition } from './edition';
 
 /**
@@ -152,7 +150,6 @@ export function PosAppBody({ syncUrl }: { syncUrl?: boolean } = {}) {
   // Before the day fill: both are layout effects in one commit, and the outing has to claim its
   // day first, or a link straight to May 30 generates an ordinary Saturday over it.
   const v1v2 = useV1V2();
-  const alt = useAlt();
   useEventBookings(v1v2);
   // V1 → V2, 100226: an empty order keeps the rail tucked away; the first line opens it.
   useEmptyRail(v1v2);
@@ -208,11 +205,9 @@ export function PosAppBody({ syncUrl }: { syncUrl?: boolean } = {}) {
         ) : RESTAURANT_VIEWS[view] ? (
           // V1 → V2, Wave 2: the restaurant.
           RESTAURANT_VIEWS[view]!()
-        ) : alt && view === 'tee' && state.venueId === 'three-nines' ? (
-          // Alt, Dec 17: all three nines on their own tee times, with the rotation spelled out.
-          <TwentySevenTeeSheet syncUrl={syncUrl} />
         ) : (
-          <TeeSheetView />
+          // Alt, Dec 18: At a glance (the rotation view) lives inside the tee sheet, under its toolbar.
+          <TeeSheetView syncUrl={syncUrl} />
         )}
         <TeeSheetSidebar />
       </Box>

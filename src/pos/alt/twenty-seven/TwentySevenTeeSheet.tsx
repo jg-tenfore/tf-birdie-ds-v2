@@ -3,8 +3,7 @@ import { Box, ButtonBase, IconButton, Popover, Typography } from '@mui/material'
 import { md3, radius } from '../../../theme/tokens';
 import { Icon } from '../../components/primitives';
 import { Stack } from '../../components/Stack';
-import { usePos } from '../../state/PosProvider';
-import { DAY_END, DEFAULT_SETUP, NINE_IDS, NOW, TODAY_SEED, WEEK, buildDay27, dayStart, hasSetupParams, parseSetup, rowAt27, setupParams, type NineId, type TeeSetup } from './day27';
+import { DAY_END, LAYOUT_27, NOW, TODAY_SEED, buildDay27, dayStart, hasSetupParams, parseSetup, rowAt27, setupParams, type NineId, type SheetLayout, type TeeSetup } from './day27';
 import { GUTTER, Grid27, TIME_W } from './Grid27';
 import { HeatMapRail27, type Rail27Api } from './HeatMapRail27';
 import { PPM } from './look';
@@ -12,6 +11,7 @@ import { useTwentySevenOptions } from './options';
 import { CourseHead27, RotationStrip } from './Rotation27';
 import { TeeTimeDetail } from './TeeTimeDetail';
 import { TeeTimesSettings } from './TeeTimesSettings';
+import { GlanceButton } from './GlanceButton';
 
 /**
  * **Alt › 27-hole tee sheet** (Dec 17, 2026), from Weston's feedback on the Dec 15 review
@@ -28,15 +28,24 @@ import { TeeTimesSettings } from './TeeTimesSettings';
  *
  * Sized from its container, not a constant: it fills whatever the device frame leaves beside the
  * nav strip, so it fits the Clover Mini and uses the room on the large display.
+ *
+ * **Dec 18: At a glance is an extra on the core tee sheet, on every course.** The tee sheet
+ * (`TeeSheetView`) keeps its own toolbar and shows this view under it while At a glance is on, drawn
+ * for the club's layout: three nines, the 18 (Front and Back) or the 9 (round twice). It has no
+ * toolbar of its own: the day follows the core toolbar's date (`seed`), Tee times sits in the
+ * rotation strip, and the floating At a glance button at the bottom right (`GlanceButton`) or the
+ * rail's close turns it off (`onExit`). Off, the normal bookable sheet comes back.
  */
-export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
+export function TwentySevenTeeSheet({ syncUrl, layout = LAYOUT_27, seed = TODAY_SEED, onExit }: { syncUrl?: boolean; layout?: SheetLayout; seed?: number; onExit: () => void }) {
   const opts = useTwentySevenOptions();
-  const pos = usePos();
   const [setup, setSetupState] = useState<TeeSetup>(() =>
-    syncUrl && typeof window !== 'undefined' && hasSetupParams(window.location.search) ? parseSetup(window.location.search) : (opts.setup ?? DEFAULT_SETUP),
+    syncUrl && typeof window !== 'undefined' && hasSetupParams(window.location.search)
+      ? parseSetup(window.location.search, layout.defaultSetup, layout.nines)
+      : layout === LAYOUT_27 && opts.setup
+        ? opts.setup
+        : layout.defaultSetup,
   );
-  const [seed, setSeed] = useState(TODAY_SEED);
-  const [railOpen, setRailOpen] = useState(opts.railOpen ?? true);
+  const railOpen = true;
   const [focus, setFocus] = useState<{ nine: NineId; time: number } | null>(null);
   const [detail, setDetail] = useState<{ nine: NineId; time: number; el: HTMLElement } | null>(null);
   const [settingsEl, setSettingsEl] = useState<HTMLElement | null>(null);
@@ -46,7 +55,7 @@ export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
   const flashTimer = useRef<number | undefined>(undefined);
   const startAt = opts.startAt ?? NOW - 40;
 
-  const day = useMemo(() => buildDay27(setup, seed), [setup, seed]);
+  const day = useMemo(() => buildDay27(setup, seed, layout), [setup, seed, layout]);
   const start = dayStart(setup);
   const [win, setWin] = useState({ from: startAt, to: startAt + 90 });
 
@@ -139,11 +148,9 @@ export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
   const wide = size.width >= 1500;
   const railW = railOpen ? (wide ? 290 : 262) : 0;
   const mainW = size.width - railW;
-  const colW = Math.floor((mainW - GUTTER - 10) / 3);
+  const colW = Math.floor((mainW - GUTTER - 10) / layout.nines.length);
   const slotW = Math.floor((colW - TIME_W - 4) / 4);
-  const layout = useMemo(() => ({ start, colW, slotW }), [start, colW, slotW]);
-  const golfers = day.bookings.filter((b) => b.state !== 'noshow').reduce((n, b) => n + b.players, 0);
-  const weekday = WEEK.find((w) => w.seed === seed)!;
+  const gridLayout = useMemo(() => ({ start, colW, slotW }), [start, colW, slotW]);
   const onRow = useCallback((nine: NineId, time: number, el: HTMLElement) => setDetail({ nine, time, el }), []);
   const link = syncUrl && typeof window !== 'undefined' ? window.location.href : undefined;
 
@@ -151,40 +158,24 @@ export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
     <Box
       ref={rootRef}
       data-twenty-seven
+      data-layout={layout.id}
       data-rail-open={railOpen ? 'true' : 'false'}
       data-setup={`${setupParams(setup).intervals}|${setupParams(setup).starts}`}
       data-window={`${win.from}-${win.to}`}
       data-focus={focus ? `${focus.nine}-${focus.time}` : ''}
-      sx={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff', position: 'relative' }}
+      sx={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', bgcolor: '#fff', position: 'relative' }}
     >
-      {/* Toolbar */}
-      <Stack direction="row" alignItems="center" gap={1} sx={{ height: 56, px: 1.5, borderBottom: `1px solid ${md3.outlineVariant}`, flexShrink: 0, minWidth: 0 }}>
-        <IconButton aria-label="Previous day" onClick={() => setSeed((s) => Math.max(WEEK[0].seed, s - 1))} sx={{ width: 34, height: 34, border: `1px solid ${md3.outlineVariant}` }}>
-          <Icon name="chevron_left" size={18} />
-        </IconButton>
-        <Typography noWrap sx={{ fontSize: 17, fontWeight: 800 }}>
-          {weekday.label}, {weekday.date}, 2026
-        </Typography>
-        <IconButton aria-label="Next day" onClick={() => setSeed((s) => Math.min(WEEK[6].seed, s + 1))} sx={{ width: 34, height: 34, border: `1px solid ${md3.outlineVariant}` }}>
-          <Icon name="chevron_right" size={18} />
-        </IconButton>
-        <Box sx={{ ml: 0.5, px: 1.25, height: 30, display: 'flex', alignItems: 'center', borderRadius: 99, bgcolor: md3.surfaceContainer, fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap' }}>27 holes · 3 nines</Box>
-        <Box sx={{ flex: 1 }} />
-        <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: md3.onSurfaceVariant, px: 0.5, display: mainW < 820 ? 'none' : undefined }}>
-          {golfers} golfers
-        </Typography>
-        <Pill data-tee-times-button icon="schedule" active={Boolean(settingsEl)} onClick={(e) => setSettingsEl(e.currentTarget)}>
-          Tee times
-        </Pill>
-        <Pill data-glance-toggle icon="view_column" active={railOpen} onClick={() => setRailOpen((o) => !o)} ariaLabel={railOpen ? 'Hide At a glance' : 'Show At a glance'}>
-          At a glance
-        </Pill>
-        <ButtonBase onClick={() => pos.dispatch({ type: 'setView', view: 'pos' })} sx={{ height: 38, px: 1.75, gap: 0.75, borderRadius: 99, bgcolor: md3.scrim, color: '#fff', fontSize: 13, fontWeight: 700 }}>
-          <Icon name="point_of_sale" size={17} color="#fff" /> Register
-        </ButtonBase>
-      </Stack>
-
-      <RotationStrip day={day} at={win.from} onJump={jump} legend={mainW >= 1000 || !railOpen} />
+      <RotationStrip
+        day={day}
+        at={win.from}
+        onJump={jump}
+        legend={mainW >= 1000 || !railOpen}
+        extra={
+          <Pill data-tee-times-button icon="schedule" active={Boolean(settingsEl)} onClick={(e) => setSettingsEl(e.currentTarget)}>
+            Tee times
+          </Pill>
+        }
+      />
 
       <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <Stack sx={{ width: mainW, minWidth: 0 }}>
@@ -192,12 +183,15 @@ export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
             <Stack justifyContent="flex-end" sx={{ width: GUTTER, flexShrink: 0, borderRight: `1px solid ${md3.outlineVariant}`, pb: 0.5, px: 0.75 }}>
               <Typography sx={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.06em', color: md3.onSurfaceVariant, lineHeight: 1.2 }}>CLOCK</Typography>
             </Stack>
-            {NINE_IDS.map((n) => (
+            {layout.nines.map((n) => (
               <CourseHead27 key={n} day={day} nine={n} at={win.from} width={colW} slotW={slotW} timeW={TIME_W} />
             ))}
           </Stack>
-          <Box ref={scrollRef} data-grid27-scroll onScroll={measure} sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', position: 'relative', scrollbarWidth: 'thin' }}>
-            <Grid27 day={day} layout={layout} focus={focus} onRow={onRow} />
+          <Box sx={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex' }}>
+            <Box ref={scrollRef} data-grid27-scroll onScroll={measure} sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', position: 'relative', scrollbarWidth: 'thin' }}>
+              <Grid27 day={day} layout={gridLayout} focus={focus} onRow={onRow} />
+            </Box>
+            <GlanceButton on onClick={onExit} />
           </Box>
         </Stack>
 
@@ -206,12 +200,12 @@ export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
             <Stack direction="row" alignItems="center" gap={1} sx={{ height: 40, px: 1.5, borderBottom: `1px solid ${md3.outlineVariant}`, flexShrink: 0 }}>
               <Icon name="view_column" size={18} color={md3.onSurfaceVariant} />
               <Typography sx={{ fontSize: 14, fontWeight: 800, flex: 1 }}>At a glance</Typography>
-              <IconButton data-glance-close aria-label="Close At a glance" size="small" onClick={() => setRailOpen(false)}>
+              <IconButton data-glance-close aria-label="Close At a glance" size="small" onClick={onExit}>
                 <Icon name="close" size={18} />
               </IconButton>
             </Stack>
             <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-              <HeatMapRail27 api={api} mapHeight={size.height - 56 - 60 - 40 - 280} />
+              <HeatMapRail27 api={api} mapHeight={size.height - 60 - 40 - 280} />
             </Box>
           </Stack>
         )}
@@ -235,7 +229,7 @@ export function TwentySevenTeeSheet({ syncUrl }: { syncUrl?: boolean }) {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{ paper: { sx: { borderRadius: `${radius.md}px`, mt: 0.5 } } }}
       >
-        <TeeTimesSettings setup={setup} onChange={setSetup} onClose={() => setSettingsEl(null)} link={link} />
+        <TeeTimesSettings layout={layout} setup={setup} onChange={setSetup} onClose={() => setSettingsEl(null)} link={link} />
       </Popover>
     </Box>
   );

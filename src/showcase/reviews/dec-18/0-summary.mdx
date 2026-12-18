@@ -1,0 +1,109 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, Callout, Code, DocButton, DocLink, DocPage, DocTable, Pill, Prose, Section, StatusPill, Timeline, altPrototype } from '../../../stories/docs-kit/docs-kit';
+
+<Meta title="Reviews/Dec 18 – Everything in Alt/Summary" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 18, 2026"
+  title="Everything in Alt, Dec 17–18"
+  pills={<><Pill tone="brand">17 changes</Pill><Pill>3 sources</Pill><Pill tone="amber">9 questions for Weston</Pill></>}
+  actions={<><DocButton to="reviews-dec-18-everything-in-alt-before-and-after--overview">Before and after</DocButton><DocLink to="reviews-dec-18-everything-in-alt-decision-log--overview">Decision log</DocLink><DocLink href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocLink><DocLink to="prototypes-alt-version-log--overview">Alt version log</DocLink></>}
+>
+  Alt is a second line of the prototype, forked from the current Birdie (V1 → V2) on Dec 17 so new direction can be tried without changing what clubs have seen. This folder collects everything built in it so far: what changed, what it looked like before, where each change came from and why each decision went the way it did. Most of it comes from the Dec 17 call with Weston; the rest from Justin’s direction on Dec 17 and Dec 18. <b>Before and after</b> shows every change side by side; the <b>Decision log</b> lists every decision in order, with who made it.
+</Banner>
+
+<Section title="Where the changes came from" intro="Three sources. Every change on the Before and after page carries one of these labels.">
+<DocTable
+  columns={['Source', 'What it was', 'What came out of it']}
+  widths={['22%', '43%', '35%']}
+  rows={[
+    [<b>Dec 17 call with Weston</b>, <>A 29-minute call (3:00 PM). Weston walked through the tee sheet, the 27-hole at-a-glance proposal from Dec 16 and the register proposals A–D, and saw the kiosk’s new flow map. He will share the 27-hole view with Grandview for their reaction.</>, 'The calmer slide-over, the large-display detail line, names on the sheet, the 27-hole sheet (per-nine tee times, rotation strip, crossovers and holds), the register categories and the keypad.'],
+    [<b>Justin · Dec 17</b>, 'Direction given in this working session after the call: version the prototype before changing it, build the call’s feedback in the fork with a version log, bring the 27-hole features into the 18-hole sheet, and map every flow with its edge cases.', 'Alt itself and its version log, the Course switch in the device panel, and Alt › Flows (12 flows, 42 edge cases). Merged as PR #30 on Dec 18.'],
+    [<b>Justin · Dec 18</b>, 'Direction given on Dec 18 after PR #30 merged: merge the 27 layout into the 18, At a glance on every course, rotation colors only when it is on, no instruction box, and the button at the bottom right without touching the toolbar.', 'At a glance on the 27, the 18 and the 9 as a floating button over the normal bookable sheet. Not merged yet.'],
+  ]}
+/>
+</Section>
+
+<Section title="Every change" intro="In the order of the Before and after page.">
+<DocTable
+  columns={['#', 'Change', 'Source', 'Status']}
+  widths={['5%', '50%', '25%', '20%']}
+  rows={[
+    ['1', 'A calmer reservation slide-over', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['2', 'More about each player on the large display', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['3', 'Names on the sheet: booker only or every player', 'Dec 17 call', <StatusPill tone="open">For club feedback</StatusPill>],
+    ['4', 'All three nines, each on its own tee times', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['5', 'The rotation, spelled out', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['6', 'Turning groups, crossovers and holds you can tell apart', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['7', 'At a glance on the 18', 'Justin · Dec 18', <StatusPill tone="done">Built</StatusPill>],
+    ['8', 'At a glance on the 9: an 18 goes round twice', 'Justin · Dec 18', <StatusPill tone="done">Built</StatusPill>],
+    ['9', 'On shows the rotation colors; off is the normal sheet', 'Justin · Dec 18', <StatusPill tone="done">Built</StatusPill>],
+    ['10', 'A floating button, and the toolbar unchanged', 'Justin · Dec 18', <StatusPill tone="done">Built</StatusPill>],
+    ['11', 'No instruction box under the heat map', 'Justin · Dec 18', <StatusPill tone="done">Built</StatusPill>],
+    ['12', 'Color as a dot, groups always on screen, Favorites first', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['13', 'Side rail or top pills', 'Dec 17 call', <StatusPill tone="open">For club feedback</StatusPill>],
+    ['14', 'A keypad close at hand for custom orders', 'Dec 17 call', <StatusPill tone="done">Built</StatusPill>],
+    ['15', 'Alt: a second line of the prototype', 'Justin · Dec 17', <StatusPill tone="now">New</StatusPill>],
+    ['16', 'A Course switch in the device panel', 'Justin · Dec 17', <StatusPill tone="now">New</StatusPill>],
+    ['17', 'Every flow, with its edge cases', 'Justin · Dec 17', <StatusPill tone="now">New</StatusPill>],
+  ]}
+/>
+</Section>
+
+<Section title="How it got here">
+<Timeline
+  items={[
+    { date: 'Dec 16', status: 'done', title: 'Proposals merged (PR #29)', body: 'Justin’s register proposals A–D and the 27-hole at-a-glance heat map, the screens Weston reviewed on the call.', link: { label: 'Tee sheet at a glance (Dec 16)', to: 'reviews-dec-15-feedback-from-the-dec-11-catchup-tee-sheet-at-a-glance-overview--overview' } },
+    { date: 'Dec 17 · 3:00 PM', status: 'done', title: 'Call with Weston', body: 'Tee sheet, 27 holes and register reviewed. Next steps: a 27-hole prototype with per-nine tee times, and Weston to share it with Grandview.' },
+    { date: 'Dec 17 · evening', status: 'done', title: 'Alt 0.1 forked, then Alt 0.2 built', body: 'The call’s feedback, the keypad, the Course switch and the flow maps, all only in Alt. Merged as PR #30 on Dec 18 (f4bec61) and live.', img: 'docs/reviews/dec-18/27-dec17.webp', link: { label: 'Alt version log', to: 'prototypes-alt-version-log--overview' } },
+    { date: 'Dec 18', status: 'now', title: 'At a glance on every course', body: 'A floating button over the normal sheet on the 27, the 18 and the 9. On this branch, not merged yet.', img: 'docs/reviews/dec-18/18-on.webp', link: { label: 'At a glance on the 18', to: 'prototypes-alt-27-hole-tee-sheet--eighteen-holes' } },
+    { date: 'Next', status: 'next', title: 'Weston shares the 27-hole view with Grandview', body: 'Their reaction decides the rotation questions below before the direction is locked.' },
+  ]}
+/>
+</Section>
+
+<Section title="Still open">
+<Callout tone="amber" title="Questions for Weston and Grandview">
+<Prose>
+
+- **A crossover tee time that’s already full.** When the receiving nine runs slower, not every turning group fits. Alt sells that group 9 holes; the other option is to push it to the next tee time.
+- **Re-rounds outside a rotation.** Not modeled: should an 18 on one nine hold seats on that nine 2 h 08 later?
+- **Rotation by clock or by tee time.** A nine that starts at 6:30 has its first turning tee time at 8:06. Should a rotation start at a clock time or a tee time?
+- **The 18’s and the 9’s rotations.** Front 9 into Back 9 every morning on the 18, and 18s going round twice on the 9, are invented. Do they match how those courses run?
+- **At a glance on the bookable day.** On runs on its own invented day because the bookable day does not plan turns. When it does, should At a glance show the real day, and should it allow booking?
+- **Short course.** The 27-hole view leaves it out. Does Grandview have one?
+- **Register groups.** The five groups and the rail on the right need confirming with pilot clubs.
+- **Detail line on the Clover Mini.** It shows only when there is room. Should staff be able to open it on the smaller screen?
+- **Names, and rail or pills.** Both are switches waiting on club feedback.
+
+</Prose>
+</Callout>
+</Section>
+
+<Section title="Raised on the call, not built">
+<DocTable
+  widths={['30%', '70%']}
+  columns={['Topic', 'Where it stands']}
+  rows={[
+    ['A color for members', 'Weston raised it as an idea for later, not for now.'],
+    ['Long press, right-click and hover', 'Long press already means multi-select on tablets, and not everyone uses a mouse. With the tablet and a large Windows monitor both in play, this needs its own pass.'],
+    ['Items in more than one product group', 'Weston likes per-register customization and asked whether an item can show in another product group. A question for the register setup flow.'],
+    ['Kiosk layout modules', 'Discussed on the same call for the kiosk prototype, which lives in its own repo.'],
+  ]}
+/>
+</Section>
+
+<Section title="Links">
+<Prose>
+
+- Alt on the tablet: <DocLink href={altPrototype('tablet', '#/tee-sheet')}>tee sheet</DocLink> · <DocLink href={altPrototype('tablet', '#/register')}>register</DocLink>
+- At a glance on: <DocLink href={altPrototype('tablet', '#/tee-sheet?glance=on', 'three-nines')}>27</DocLink> · <DocLink href={altPrototype('tablet', '#/tee-sheet?glance=on')}>18</DocLink> · <DocLink href={altPrototype('tablet', '#/tee-sheet?glance=on', 'nine')}>9</DocLink>
+- Links that open a variant: <Code>names=all</Code>, <Code>cats=pills</Code>, <Code>glance=on</Code>, <Code>#/register/Keypad</Code>
+- <DocLink to="start-here-prototypes--overview">Every prototype version</DocLink> · <DocLink to="prototypes-alt-version-log--overview">Alt version log</DocLink> · <DocLink to="prototypes-alt-flows-overview--overview">Alt flows</DocLink>
+
+</Prose>
+</Section>
+
+</DocPage>
