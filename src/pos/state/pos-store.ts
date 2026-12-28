@@ -53,7 +53,9 @@ import type { PaymentRef } from '../logic/orders';
 import { buildVenue, venue, venueBookings } from '../data/venues';
 import type { VenueId } from '../data/venues';
 import * as cartLogic from '../logic/cart';
-import { timeRowKey } from '../logic/rates';
+import { bookingRowKey, timeRowKey } from '../logic/rates';
+import { keepPaidFees } from '../logic/sheet-moves';
+import { dynamicPrices } from '../data/dynamic-prices';
 import type {
   Booking,
   CartItem,
@@ -126,11 +128,15 @@ export type Modal =
       maxPlayers?: number;
     }
   | { kind: 'actionPanel'; action: 'checkin' | 'refund' | 'raincheck' }
-  | { kind: 'blockTime'; timeMin: number; editing?: boolean }
-  | { kind: 'timeNote'; timeMin: number }
-  | { kind: 'timePrice'; timeMin: number }
+  /** `times` (Alt): every time picked on the sheet, when the dialog is for several. */
+  | { kind: 'blockTime'; timeMin: number; editing?: boolean; times?: number[] }
+  | { kind: 'timeNote'; timeMin: number; times?: number[] }
+  | { kind: 'timePrice'; timeMin: number; times?: number[] }
+  /** Alt (Dec 28): every rate for one tee time, from the row menu's first item. */
+  | { kind: 'timeRates'; timeMin: number }
   | { kind: 'league'; timeMin: number; editGroupId?: string }
-  | { kind: 'movePlayers'; timeMin: number }
+  /** `bookingId` (Alt): opened from one reservation, so only its players are picked. */
+  | { kind: 'movePlayers'; timeMin: number; bookingId?: string }
   | { kind: 'courseTimeSettings'; courseId: string }
   | { kind: 'courseRates'; courseId: string }
   /** `tip`: one already recalculated in, carried back from a tender that paid part (V1 → V2). */
@@ -320,6 +326,8 @@ export interface PosState
   generatedDates: string[];
   /** V1 → V2 (100226): the order charges each seat the transport price its row shows. Set by the shell. */
   transportFromRow: boolean;
+  /** Alt: the row's price is what its unpaid players pay. Set by the shell, like `transportFromRow`. */
+  rowPriceWins: boolean;
   /** Mutable copy of `COURSES` — visibility, locks, and notes are edited at runtime. */
   courses: Course[];
   settings: TeeSheetSettings;
@@ -368,6 +376,12 @@ export interface PosState
   sidebarCourse: string | null;
   multiSelectIds: string[];
   multiSelectActive: boolean;
+  /** Alt: tee times picked on the sheet to block, note or price together. `null` when not picking. */
+  timeSelect: number[] | null;
+  /** Alt: a reservation copied or cut, waiting for an open spot on any day. */
+  sheetClip: { bookingId: string; mode: 'copy' | 'cut' } | null;
+  /** Alt: how to take back the last move or paste, and what to say about it. */
+  sheetUndo: { label: string; restore: Booking[]; remove: string[] } | null;
 
   /**
    * The full-screen navigation (Weston Edits).
@@ -494,6 +508,7 @@ export function createInitialState(overrides: Partial<PosState> = {}): PosState 
     bookings: venueBookings(venueId),
     generatedDates: [],
     transportFromRow: false,
+    rowPriceWins: false,
     courses: config.courses.map((c) => ({ ...c })),
     settings: { ...DEFAULT_TEE_SHEET_SETTINGS },
     cart: [],
@@ -513,6 +528,9 @@ export function createInitialState(overrides: Partial<PosState> = {}): PosState 
     sidebarCourse: null,
     multiSelectIds: [],
     multiSelectActive: false,
+    timeSelect: null,
+    sheetClip: null,
+    sheetUndo: null,
     navOpen: false,
     teeSheetSettingsOpen: false,
     returnToBooking: null,
@@ -651,6 +669,17 @@ export type Action =
   | { type: 'exitMultiSelect' }
   | { type: 'toggleMultiSelect'; bookingId: string }
   | { type: 'setMultiSelect'; ids: string[] }
+  /** Alt: pick tee times (`null` stops picking), and add or drop one. */
+  | { type: 'setTimeSelect'; times: number[] | null }
+  | { type: 'toggleTimeSelect'; timeMin: number }
+  /** Alt: copy or cut a reservation, or put it back down. */
+  | { type: 'setSheetClip'; clip: PosState['sheetClip'] }
+  /** Alt: write a move or a paste. `bookings` replace their own ids; new ids are added. */
+  | { type: 'moveBookings'; bookings: Booking[]; label: string }
+  | { type: 'undoMove' }
+  | { type: 'dismissUndo' }
+  /** Alt: turn on dynamic prices and the row-price rule for this edition. */
+  | { type: 'setRowPriceWins'; on: boolean }
   // Annotations
   | { type: 'setTimeNote'; key: string; note: TimeRowNote | null }
   | { type: 'setTimePrice'; key: string; price: TimeRowPrice | null }
@@ -711,7 +740,36 @@ function paidOrderNumber(state: PosState): string {
  */
 const ADDS_TO_ORDER = new Set(['addItem', 'addRawItem', 'addCombo', 'addGiftCardLine', 'payAccount', 'billEvent', 'addLesson']);
 
+/** Paid seats in rows that have just been given a price keep what they were booked at (Alt). */
+function freezePaid(state: PosState): PosState {
+  const now = rateContext(state);
+  const was = { ...now, rowPriceWins: false };
+  return {
+    ...state,
+    bookings: state.bookings.map((b) => (state.timePrices[bookingRowKey(b)] ? keepPaidFees(b, b, was, now) : b)),
+  };
+}
+
+/** Rebuild the golf on the order when the reservation behind it moved or was repriced (Alt). */
+function withOrderRepriced(state: PosState, touched: (b: Booking) => boolean): PosState {
+  const b = state.bookings.find((x) => x.id === state.selectedBookingId);
+  if (!b || !touched(b) || !state.cart.some((i) => i.isCheckIn)) return state;
+  const extras = state.cart.filter((i) => !i.isCheckIn && !i.isTax && i.name !== 'Taxes');
+  return { ...state, cart: [...cartLogic.buildTeeTimeCart(b, state.courses, rateContext(state), state.orderSeats ?? undefined), ...extras] };
+}
+
+/**
+ * The reducer, plus one rule: the undo for a move only holds until those bookings change again.
+ * It puts back whole reservations, so a check-in or a payment taken since would be lost with it.
+ */
 export function reducer(state: PosState, action: Action): PosState {
+  const next = reduce(state, action);
+  return next.sheetUndo && next.sheetUndo === state.sheetUndo && next.bookings !== state.bookings
+    ? { ...next, sheetUndo: null }
+    : next;
+}
+
+function reduce(state: PosState, action: Action): PosState {
   const addsToRegister =
     ADDS_TO_ORDER.has(action.type) || (action.type === 'addDish' && action.target === 'cart');
   if (state.lastPayment && addsToRegister) {
@@ -850,7 +908,7 @@ export function reducer(state: PosState, action: Action): PosState {
       // otherwise read as generated and stay empty on the new one.
       const { bookings, courses, generatedDates, ...rest } = action.patch;
       const rehome = action.patch.venueId !== undefined && action.patch.venueId !== state.venueId;
-      return {
+      const applied: PosState = {
         ...state,
         modal: null,
         reservationPanel: null,
@@ -884,6 +942,7 @@ export function reducer(state: PosState, action: Action): PosState {
         activeCountId: null,
         multiSelectActive: false,
         multiSelectIds: [],
+        timeSelect: null,
         ...rest,
         ...(rehome && {
           bookings: bookings ?? venueBookings(action.patch.venueId!),
@@ -891,6 +950,7 @@ export function reducer(state: PosState, action: Action): PosState {
           generatedDates: generatedDates ?? [],
         }),
       };
+      return rehome && state.rowPriceWins ? freezePaid(applied) : applied;
     }
 
     // ─── Cart ─────────────────────────────────────────────────────────────
@@ -1339,6 +1399,56 @@ export function reducer(state: PosState, action: Action): PosState {
     case 'setMultiSelect':
       return { ...state, multiSelectIds: action.ids };
 
+    // ─── Alt: picking times, and moving reservations (Dec 23 call) ────────
+    case 'setTimeSelect':
+      return { ...state, timeSelect: action.times, contextMenu: null, ...(action.times && { sheetClip: null, multiSelectActive: false, multiSelectIds: [] }) };
+    case 'toggleTimeSelect': {
+      const picked = state.timeSelect ?? [];
+      const times = picked.includes(action.timeMin) ? picked.filter((t) => t !== action.timeMin) : [...picked, action.timeMin].sort((a, b) => a - b);
+      return { ...state, timeSelect: times };
+    }
+    case 'setSheetClip':
+      // An open spot is what a copied reservation needs next, so the calendar comes up.
+      return { ...state, sheetClip: action.clip, sheetUndo: null, ...(action.clip && { teeSheetMode: 'cal', timeSelect: null, reservationPanel: null }) };
+    case 'moveBookings': {
+      const rates = rateContext(state);
+      const before = new Map(state.bookings.map((b) => [b.id, b]));
+      // Players split off a reservation carry their seat state with them, which is how the new
+      // reservation finds the one they paid on. A copy starts with fresh, unpaid seats.
+      const origin = (b: Booking) => state.bookings.find((x) => x.playerStates.some((p) => b.playerStates.includes(p)));
+      const written = new Map(
+        action.bookings.map((b) => {
+          const from = origin(b);
+          return [b.id, from ? keepPaidFees(from, b, rates, rates) : b];
+        }),
+      );
+      const restore = action.bookings.flatMap((b) => before.get(b.id) ?? []);
+      const remove = action.bookings.filter((b) => !before.has(b.id)).map((b) => b.id);
+      return withOrderRepriced({
+        ...state,
+        bookings: [...state.bookings.map((b) => written.get(b.id) ?? b), ...remove.map((id) => written.get(id)!)],
+        sheetClip: null,
+        sheetUndo: { label: action.label, restore, remove },
+      }, (b) => written.has(b.id));
+    }
+    case 'undoMove': {
+      if (!state.sheetUndo) return state;
+      const back = new Map(state.sheetUndo.restore.map((b) => [b.id, b]));
+      const gone = new Set(state.sheetUndo.remove);
+      return withOrderRepriced({
+        ...state,
+        bookings: state.bookings.filter((b) => !gone.has(b.id)).map((b) => back.get(b.id) ?? b),
+        reservationPanel: gone.has(state.reservationPanel?.bookingId ?? '') ? null : state.reservationPanel,
+        sheetUndo: null,
+      }, (b) => back.has(b.id));
+    }
+    case 'dismissUndo':
+      return { ...state, sheetUndo: null };
+    case 'setRowPriceWins':
+      if (state.rowPriceWins === action.on) return state;
+      if (!action.on) return { ...state, rowPriceWins: false };
+      return withOrderRepriced(freezePaid({ ...state, rowPriceWins: true, timePrices: { ...dynamicPrices(), ...state.timePrices } }), (b) => Boolean(dynamicPrices()[bookingRowKey(b)]));
+
     // ─── Annotations ──────────────────────────────────────────────────────
     case 'setTimeNote': {
       const timeNotes = { ...state.timeNotes };
@@ -1348,9 +1458,18 @@ export function reducer(state: PosState, action: Action): PosState {
     }
     case 'setTimePrice': {
       const timePrices = { ...state.timePrices };
-      if (action.price) timePrices[action.key] = action.price;
+      // Alt: taking a staff price off brings the partner's price back.
+      const price = action.price ?? (state.rowPriceWins ? dynamicPrices()[action.key] : undefined);
+      if (price) timePrices[action.key] = price;
       else delete timePrices[action.key];
-      return { ...state, timePrices };
+      if (!state.rowPriceWins) return { ...state, timePrices };
+      const was = rateContext(state);
+      const now = { ...was, timePrices };
+      return withOrderRepriced({
+        ...state,
+        timePrices,
+        bookings: state.bookings.map((b) => (bookingRowKey(b) === action.key ? keepPaidFees(b, b, was, now) : b)),
+      }, (b) => bookingRowKey(b) === action.key);
     }
 
     // ─── List filters ─────────────────────────────────────────────────────

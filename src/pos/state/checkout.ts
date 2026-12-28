@@ -11,6 +11,7 @@ import { bookingName } from '../data/customers';
 import type { RainCheck } from '../data/rain-checks';
 import { liveCustomer } from '../data/roster';
 import { playerFee, playerHoles } from '../logic/reservation';
+import { rateContext } from './rate-context';
 import type { CartItem } from '../types';
 import type { VenueId } from '../data/venues';
 import type { CartServiceCharge } from '../logic/pricing';
@@ -336,7 +337,7 @@ function issueRainCheck(state0: PosState, a: Extract<CheckoutAction, { type: 'is
     issued: mdyAfter(now, 0),
     expires: mdyAfter(now, RAIN_CHECK_RULES.expirationDays),
     course,
-    roundPrice: playerFee(b, a.seat),
+    roundPrice: playerFee(b, a.seat, state.rowPriceWins ? rateContext(state) : undefined),
     totalHoles: holes,
     holesPlayed: 0,
     awarded: amount,

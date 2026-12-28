@@ -4,7 +4,7 @@ import { md3, playerAccents, radius } from '../../theme/tokens';
 import { ROUND_STEPS, roundStepOf } from '../data/config';
 import { formatTimeLabel } from '../data/courses';
 import { money } from '../logic/cart';
-import { orderNumber, playerFee, playerName, reservationDue } from '../logic/reservation';
+import { bookingRate, orderNumber, playerFee, playerName, reservationDue } from '../logic/reservation';
 import { seatNetGreenFee } from '../logic/seat-pricing';
 import { rateContext } from '../state/pos-store';
 import { useV1V2 } from '../edition';
@@ -147,7 +147,8 @@ export function BookingFinancial({ booking: b }: { booking: Booking }) {
 
   // Per player: a seat switched to 18, or with an adjusted fee, owes its own amount.
   const owed = reservationDue(b, rates);
-  const adjusted = states.some((_, i) => seatNetGreenFee(b, i, playerFee(b, i, rates)) !== b.price);
+  const rate = bookingRate(b, rates);
+  const adjusted = states.some((_, i) => seatNetGreenFee(b, i, playerFee(b, i, rates)) !== rate);
 
   return (
     <>
@@ -181,7 +182,7 @@ export function BookingFinancial({ booking: b }: { booking: Booking }) {
           <Box sx={{ textAlign: 'right' }}>
             <Typography sx={{ fontSize: 11, color: md3.onSurfaceVariant }}>Rate per player</Typography>
             <Typography sx={{ fontSize: 15, fontWeight: 700 }}>
-              {money(b.price)}
+              {money(rate)}
               {adjusted && (
                 <Box
                   component="span"

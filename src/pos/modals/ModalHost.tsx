@@ -1,4 +1,6 @@
 import { usePos } from '../state/PosProvider';
+import { useAlt } from '../edition';
+import { MoveReservation } from './MoveReservation';
 import { BookingDetail } from './BookingDetail';
 import { NewBooking, ReserveConfirm, TeePicker } from './Booking';
 import { Checkout, PaymentReader } from './Checkout';
@@ -30,6 +32,7 @@ import {
   MovePlayers,
   TimeNote,
   TimePrice,
+  TimeRates,
 } from './TimeRow';
 
 /**
@@ -42,6 +45,7 @@ import {
  */
 export function ModalHost() {
   const { state } = usePos();
+  const alt = useAlt();
   const m = state.modal;
   if (!m) return null;
 
@@ -81,15 +85,17 @@ export function ModalHost() {
     case 'actionPanel':
       return <ActionPanel action={m.action} />;
     case 'blockTime':
-      return <BlockTime timeMin={m.timeMin} editing={m.editing} />;
+      return <BlockTime timeMin={m.timeMin} editing={m.editing} times={m.times} />;
     case 'timeNote':
-      return <TimeNote timeMin={m.timeMin} />;
+      return <TimeNote timeMin={m.timeMin} times={m.times} />;
     case 'timePrice':
-      return <TimePrice timeMin={m.timeMin} />;
+      return <TimePrice timeMin={m.timeMin} times={m.times} />;
+    case 'timeRates':
+      return <TimeRates timeMin={m.timeMin} />;
     case 'league':
       return <League timeMin={m.timeMin} editGroupId={m.editGroupId} />;
     case 'movePlayers':
-      return <MovePlayers timeMin={m.timeMin} />;
+      return alt ? <MoveReservation timeMin={m.timeMin} bookingId={m.bookingId} /> : <MovePlayers timeMin={m.timeMin} />;
     case 'courseTimeSettings':
       return <CourseTimeSettings courseId={m.courseId} />;
     case 'courseRates':

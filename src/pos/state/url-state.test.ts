@@ -139,6 +139,7 @@ describe('modals', () => {
     ['block time', { kind: 'blockTime', timeMin: 552, editing: true }],
     ['time note', { kind: 'timeNote', timeMin: 552 }],
     ['time price', { kind: 'timePrice', timeMin: 552 }],
+    ['time rates', { kind: 'timeRates', timeMin: 552 }],
     ['league', { kind: 'league', timeMin: 480, editGroupId: 'grp-1' }],
     ['move players', { kind: 'movePlayers', timeMin: 552 }],
     ['course time settings', { kind: 'courseTimeSettings', courseId: 'valley' }],
@@ -202,6 +203,26 @@ describe('tee-sheet chrome', () => {
     const patch = hashToState('#/tee-sheet?compact=1&hide-empty=1');
     expect(patch.settings?.compactMode).toBe(true);
     expect(patch.settings?.hideEmpty).toBe(true);
+  });
+
+  it('keeps picked tee times and a single reservation’s Move in the link (Alt, Dec 28)', () => {
+    const g = globalThis as { __BIRDIE_EDITION__?: string };
+    const before = g.__BIRDIE_EDITION__;
+    try {
+      delete g.__BIRDIE_EDITION__;
+      expect(hashToState('#/tee-sheet?times=1512,1520').timeSelect).toBeUndefined();
+      expect(hashToState('#/tee-sheet?modal=move&t=1416&id=p46').modal).toEqual({ kind: 'movePlayers', timeMin: 856 });
+      g.__BIRDIE_EDITION__ = 'alt';
+      expect(hashToState('#/tee-sheet?times=1520,1512').timeSelect).toEqual([912, 920]);
+      expect(hashToState('#/tee-sheet?times=on').timeSelect).toEqual([]);
+      expect(hashToState('#/tee-sheet?modal=block&t=1512&times=1512,1520').modal).toMatchObject({ kind: 'blockTime', times: [912, 920] });
+      expect(hashToState('#/tee-sheet?modal=move&t=1416&id=p46').modal).toEqual({ kind: 'movePlayers', timeMin: 856, bookingId: 'p46' });
+      const s = createInitialState();
+      expect(stateToHash({ ...s, timeSelect: [912, 920] })).toContain('times=1512');
+    } finally {
+      if (before === undefined) delete g.__BIRDIE_EDITION__;
+      else g.__BIRDIE_EDITION__ = before;
+    }
   });
 
   it("round-trips Alt's every-player names, and ignores them in other editions", () => {

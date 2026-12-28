@@ -9,7 +9,7 @@ import { EDITION_LABEL } from '../../pos/edition';
 <Banner
   eyebrow="Start Here · Prototypes"
   title="Every version of the Birdie prototype, and where each one runs."
-  pills={<><Pill tone="brand">2 live lines: Current and Alt</Pill><Pill>5 versions in all</Pill><Pill>Alt 0.2</Pill><Pill>Updated Dec 17, 2026</Pill></>}
+  pills={<><Pill tone="brand">2 live lines: Current and Alt</Pill><Pill>5 versions in all</Pill><Pill>Alt 0.3</Pill><Pill>Updated Dec 28, 2026</Pill></>}
   actions={<><DocButton href={tabletPrototype('#/tee-sheet')}>Open the current tablet</DocButton><DocButton variant="secondary" href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton></>}
 >
   The prototype now runs as versions. <strong>Current</strong> (V1 → V2) is what the team works from and what reviews are measured against. <strong>Alt</strong> is a new line, forked on Dec 17 from the current one, where the next direction gets tried without touching the current Birdie. Older versions stay openable for comparison.
@@ -20,7 +20,7 @@ import { EDITION_LABEL } from '../../pos/edition';
   widths={['17%', '12%', '25%', '23%', '23%']}
   columns={['Version', 'Status', 'Built from', 'On this machine', 'On GitHub Pages']}
   rows={[
-    [<strong>{EDITION_LABEL.alt}</strong>, <StatusPill tone="now">New · Dec 17</StatusPill>, 'V1 → V2 as merged on Dec 16 (PR #29), plus the Dec 17 call’s tee sheet and register changes (Alt 0.2).', <><Code>localhost:5185/?edition=alt</Code><br /><Code>/mobile/?edition=alt</Code></>, <><Code>/alt/prototype/</Code><br /><Code>/alt/mobile/</Code><br />after this branch merges</>],
+    [<strong>{EDITION_LABEL.alt}</strong>, <StatusPill tone="now">New · Dec 17</StatusPill>, 'V1 → V2 as merged on Dec 16 (PR #29), plus the Dec 17 call’s tee sheet and register changes (Alt 0.2) and the Dec 23 call’s tee sheet work: drag and drop, selecting several times, Move, paste and dynamic prices (Alt 0.3).', <><Code>localhost:5185/?edition=alt</Code><br /><Code>/mobile/?edition=alt</Code></>, <><Code>/alt/prototype/</Code><br /><Code>/alt/mobile/</Code><br />after this branch merges</>],
     [<strong>V1 → V2</strong>, <StatusPill tone="done">Current</StatusPill>, 'Weston Edits plus every destination in v1’s nav. Current on both devices since Nov 26.', <><Code>localhost:5185/</Code><br /><Code>/mobile/</Code></>, <><Code>/prototype/</Code><br /><Code>/mobile/</Code></>],
     [<strong>Weston Edits</strong>, <StatusPill tone="parked">Superseded</StatusPill>, 'The original port plus Weston’s five rounds of edits (Sep 22 – 29).', <Code>?edition=weston</Code>, 'Old links redirect to Current, which contains all of it.'],
     [<strong>Original port</strong>, <StatusPill tone="parked">Archive</StatusPill>, 'The HTML prototype, rebuilt as a React app and design system (Aug 12).', <Code>?edition=base&venue=three-nines</Code>, <><Code>/archive/prototype/</Code><br /><Code>/archive/mobile/</Code></>],
@@ -43,7 +43,7 @@ import { EDITION_LABEL } from '../../pos/edition';
   ]}
 >
   <P style={{ marginTop: 0 }}><strong>What it is.</strong> A second line of the prototype, run beside Current. Start new directions here: a redesign, a different layout or a new flow.</P>
-  <P><strong>What is in it today.</strong> Everything in V1 → V2 as merged on Dec 16 (PR #29, <Code>12bad08</Code>), plus Alt 0.2 from the Dec 17 call: a calmer reservation slide-over, booker-only or every-player names, a 27-hole sheet at the three-nines club, and register categories as color dots with Favorites first. See the <DocLink to="prototypes-alt-version-log--overview">Alt version log</DocLink>.</P>
+  <P><strong>What is in it today.</strong> Everything in V1 → V2 as merged on Dec 16 (PR #29, <Code>12bad08</Code>), plus Alt 0.2 from the Dec 17 call: a calmer reservation slide-over, booker-only or every-player names, a 27-hole sheet at the three-nines club, and register categories as color dots with Favorites first; and Alt 0.3 from the Dec 23 call: drag and drop, selecting several times, moving some players to another day, cut, copy and paste, Send to back 9, and prices for one tee time. See the <DocLink to="prototypes-alt-version-log--overview">Alt version log</DocLink>.</P>
   <P><strong>How it stays separate.</strong> Anything Alt changes is switched on only in Alt, so Current never sees it. Fixes to the shared parts (data, pricing, the components both use) reach both.</P>
   <P><strong>How to tell you are in Alt.</strong> The Device panel at the bottom right shows an <strong>Alt</strong> tag, and its Prototype version row reads “Alt”. The phone app’s menu shows an Alt chip.</P>
 </ScreenCard>
@@ -109,7 +109,7 @@ import { EDITION_LABEL } from '../../pos/edition';
   ]}
 />
 <div style={{ marginTop: 16 }}>
-<NavCard eyebrow="Alt 0.2 · Dec 17" title="Alt version log" to="prototypes-alt-version-log--overview" cta="Open the version log">
+<NavCard eyebrow="Alt 0.3 · Dec 28" title="Alt version log" to="prototypes-alt-version-log--overview" cta="Open the version log">
   Every change in Alt, newest first: what it is, why Weston asked for it, links into the prototype and Storybook, and what is still open.
 </NavCard>
 </div>
@@ -155,7 +155,8 @@ import { EDITION_LABEL } from '../../pos/edition';
     { date: 'Sep 29 – Oct 6', status: 'done', title: 'V1 → V2', body: 'Every destination in v1’s nav, built on Weston Edits in three waves plus Settings.', link: { label: 'The Oct 2 review', to: 'reviews-oct-2-proposal-review-summary--overview' } },
     { date: 'Nov 26', status: 'done', title: 'V1 → V2 becomes Current; the port is archived', body: 'Current on the tablet and the phone, with the handheld restaurant. The port moves to /archive/.' },
     { date: 'Dec 15 – 16', status: 'done', title: 'Dec 15 review proposals', body: 'Register setup and the tee sheet at a glance, proposed in Reviews. They are not in any version yet.', link: { label: 'Dec 15 review', to: 'reviews-dec-15-feedback-from-the-dec-11-catchup-by-person-overview--overview' } },
-    { date: 'Dec 17', status: 'now', title: 'Alt forked from Current, then Alt 0.2', body: 'A second line for the next direction, then the Dec 17 call’s changes: the slide-over, names on the sheet, the 27-hole sheet and register categories.', link: { label: 'Alt version log', to: 'prototypes-alt-version-log--overview' } },
+    { date: 'Dec 17', status: 'done', title: 'Alt forked from Current, then Alt 0.2', body: 'A second line for the next direction, then the Dec 17 call’s changes: the slide-over, names on the sheet, the 27-hole sheet and register categories.', link: { label: 'Alt version log', to: 'prototypes-alt-version-log--overview' } },
+    { date: 'Dec 28', status: 'now', title: 'Alt 0.3', body: 'From the Dec 23 call: drag and drop, selecting several times, Move, paste, Send to back 9 and prices for one tee time.', link: { label: 'Dec 28 review', to: 'reviews-dec-28-feedback-from-the-dec-23-call-summary--overview' } },
   ]}
 />
 </Section>

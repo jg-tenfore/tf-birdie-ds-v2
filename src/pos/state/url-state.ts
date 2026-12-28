@@ -151,6 +151,7 @@ const MODAL_SLUGS = {
   blockTime: 'block',
   timeNote: 'note',
   timePrice: 'price',
+  timeRates: 'prices',
   league: 'league',
   movePlayers: 'move',
   courseTimeSettings: 'course-times',
@@ -238,8 +239,12 @@ function encodeModal(m: Modal, q: URLSearchParams): boolean {
       break;
     case 'timeNote':
     case 'timePrice':
+    case 'timeRates':
+      q.set('t', minToHHMM(m.timeMin));
+      break;
     case 'movePlayers':
       q.set('t', minToHHMM(m.timeMin));
+      if (m.bookingId) q.set('id', m.bookingId);
       break;
     case 'league':
       q.set('t', minToHHMM(m.timeMin));
@@ -257,6 +262,18 @@ function encodeModal(m: Modal, q: URLSearchParams): boolean {
       break;
   }
   return true;
+}
+
+/** `times=1512,1520` — the tee times a dialog covers when several were picked. Alt only. */
+function pickedTimes(q: URLSearchParams): { times?: number[] } {
+  const times = timesParam(q);
+  return times?.length ? { times } : {};
+}
+
+function timesParam(q: URLSearchParams): number[] | null {
+  const raw = q.get('times');
+  if (!raw || buildEdition() !== 'alt') return null;
+  return raw.split(',').flatMap((x) => hhmmToMin(x) ?? []).sort((a, b) => a - b);
 }
 
 /** Read a modal out of the query string. Null when absent or unrecognized. */
@@ -321,11 +338,16 @@ function decodeModal(q: URLSearchParams): Modal | null {
         : null;
     }
     case 'blockTime':
-      return t === null ? null : { kind, timeMin: t, editing: q.get('edit') === '1' };
+      return t === null ? null : { kind, timeMin: t, editing: q.get('edit') === '1', ...pickedTimes(q) };
     case 'timeNote':
     case 'timePrice':
-    case 'movePlayers':
+      return t === null ? null : { kind, timeMin: t, ...pickedTimes(q) };
+    case 'timeRates':
       return t === null ? null : { kind, timeMin: t };
+    case 'movePlayers': {
+      const id = buildEdition() === 'alt' ? q.get('id') : null;
+      return t === null ? null : { kind, timeMin: t, ...(id && { bookingId: id }) };
+    }
     case 'league':
       return t === null ? null : { kind, timeMin: t, editGroupId: q.get('group') ?? undefined };
     case 'courseTimeSettings':
@@ -477,6 +499,8 @@ export function stateToHash(state: PosState): string {
   if (state.activeCountId) q.set('count', state.activeCountId);
   if (state.view === 'settings' && state.settingsSection !== DEFAULT_SETTINGS_SECTION) q.set('section', state.settingsSection);
   if (state.multiSelectActive) q.set('select', state.multiSelectIds.join(',') || 'on');
+  // Alt: tee times picked together (Dec 23 call). A dialog opened from them covers the same times.
+  if (state.timeSelect) q.set('times', state.timeSelect.map(minToHHMM).join(',') || 'on');
   if (state.settings.compactMode) q.set('compact', '1');
   if (state.settings.hideEmpty) q.set('hide-empty', '1');
   // Alt: every player's name on the booking blocks — so Weston can send the link to a club.
@@ -730,6 +754,9 @@ export function hashToState(hash: string, session?: UrlSession): Partial<PosStat
     patch.multiSelectActive = true;
     patch.multiSelectIds = select === 'on' ? [] : select.split(',').filter(Boolean);
   }
+
+  const times = timesParam(q);
+  if (times) patch.timeSelect = times;
 
   // `names=all` is Alt's (Dec 17); every other edition ignores it, so their links are unchanged.
   const allNames = q.get('names') === 'all' && buildEdition() === 'alt';

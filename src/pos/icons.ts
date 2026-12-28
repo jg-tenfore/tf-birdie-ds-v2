@@ -7,6 +7,8 @@ import TabletAndroid from '@mui/icons-material/TabletAndroid';
 import Smartphone from '@mui/icons-material/Smartphone';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import ContentCut from '@mui/icons-material/ContentCut';
+import ContentPaste from '@mui/icons-material/ContentPaste';
 import CheckBox from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank';
 // V1 → V2, Wave 3: operations.
@@ -287,6 +289,8 @@ export const ICONS: Record<string, SvgIconComponent> = {
   close: Close,
   contactless: Contactless,
   content_copy: ContentCopy,
+  content_cut: ContentCut,
+  content_paste: ContentPaste,
   credit_card: CreditCard,
   date_range: DateRange,
   delete: Delete,

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_NOW_MIN, createBookings, statusForConf } from '../data/bookings';
-import { RATE_PRICING } from '../data/courses';
+import { RATE_PRICING, TIMES } from '../data/courses';
 import { venue, venueBookings } from '../data/venues';
 import { createInitialState, reducer } from '../state/pos-store';
 import { largestFit } from './bookings';
+import { timeRowKey } from './rates';
+import { bookingRate, playerFee } from './reservation';
 import { moveWalkIn, nextOpenTeeTime, openTeeTimes, planWalkIn, rateHoles, walkInCourses } from './walk-in';
 
 /**
@@ -122,5 +124,40 @@ describe('demo data: walk-in status follows the confirmation code', () => {
     expect(morris).toMatchObject({ conf: 'R-3029', status: 'booked', price: 26, holes: '9H', timeMin: 840 });
     expect(all.length).toBe(createBookings().length);
     expect(JSON.stringify(all)).toBe(JSON.stringify(createBookings()));
+  });
+});
+
+describe('a rate rung at a tee time with its own price (Alt)', () => {
+  /** Every row today at $45 for 18 and $28 for 9, so the next open one has a price. */
+  const priced = (rowPriceWins: boolean) => {
+    const c = ctx('eighteen');
+    const timePrices = Object.fromEntries(
+      TIMES.map((t) => [timeRowKey(new Date(2026, 4, 21), t.totalMin), { fee: 45, fee9: 28, label: 'Dynamic price' }]),
+    );
+    return { ...c, timePrices, rowPriceWins };
+  };
+  const rates = (c: ReturnType<typeof priced>) => ({ timePrices: c.timePrices, rowPriceWins: c.rowPriceWins });
+
+  it('charges the row’s price for the guest rate', () => {
+    const c = priced(true);
+    const w = planWalkIn(c, { rate: { name: 'Guest Rate 9 Holes', price: 35 } })!;
+    expect(w.price).toBe(28);
+    expect(playerFee(w, 0, rates(c))).toBe(28);
+    expect(bookingRate(w, rates(c))).toBe(28);
+  });
+
+  it('keeps any other rate someone picked', () => {
+    const c = priced(true);
+    const w = planWalkIn(c, { rate: { name: 'Replay 9', price: 20 } })!;
+    expect(playerFee(w, 0, rates(c))).toBe(20);
+    expect(bookingRate(w, rates(c))).toBe(20);
+  });
+
+  it('leaves the other editions on the rung price', () => {
+    const c = priced(false);
+    const w = planWalkIn(c, { rate: { name: 'Guest Rate 9 Holes', price: 35 } })!;
+    expect(w.price).toBe(35);
+    expect(w.playerStates[0].fee).toBeUndefined();
+    expect(playerFee(w, 0, rates(c))).toBe(35);
   });
 });

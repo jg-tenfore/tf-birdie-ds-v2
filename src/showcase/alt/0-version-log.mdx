@@ -8,11 +8,32 @@ import { Banner, Code, DocButton, DocLink, DocPage, DocTable, Grid, NavCard, P, 
 <Banner
   eyebrow="Prototypes · Alt"
   title="Alt version log"
-  pills={<><Pill tone="brand">Alt 0.2</Pill><Pill>From the Dec 17 call</Pill><Pill>Updated Dec 18, 2026</Pill></>}
+  pills={<><Pill tone="brand">Alt 0.3</Pill><Pill>From the Dec 23 call</Pill><Pill>Updated Dec 28, 2026</Pill></>}
   actions={<><DocButton href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocButton><DocButton variant="secondary" to="start-here-prototypes--overview">Every prototype version</DocButton></>}
 >
   Everything Alt changes, newest first, with why it changed and where to see it. Alt is a second line of the prototype, forked from the current Birdie (V1 → V2) on Dec 17. The current Birdie is unchanged by anything here.
 </Banner>
+
+<Section title="Alt 0.3 · The Dec 23 call with Weston" intro="Dec 28, 2026. Everything raised about the tee sheet on the call, built on the tablet. The phone and the current Birdie are unchanged. The Dec 28 review has the questions still open.">
+<DocTable
+  widths={['26%', '54%', '20%']}
+  columns={['Change', 'Detail', 'Status']}
+  rows={[
+    ['Prices at a tee time', 'Press a time and Prices at this time is the first item. It opens every rate sold at that time, for 18 and 9 holes. When a caller asks what a time costs, staff no longer have to start a booking to find out.', <StatusPill tone="done">Built</StatusPill>],
+    ['Dynamic prices', 'Times from 3:04 to 3:52 PM on the demo day have invented dynamic prices, with one for 18 holes and one for 9. The price list, a new booking, the reservation and the register all use them. A price staff set replaces them. Unpaid players take the time’s price; players who paid keep what they paid.', <StatusPill tone="open">Question open</StatusPill>],
+    ['Drag and drop', 'Drag a reservation to another time or the other nine. A finger holds first, so scrolling still works. A dashed outline shows where it lands, red when there’s no room. Undo for 8 seconds.', <StatusPill tone="open">Question open</StatusPill>],
+    ['Select several times', 'Hold or right-click a time, then tap the other rows. Block, Add note and Override price work on all of them at once. Also in the row’s menu.', <StatusPill tone="open">Question open</StatusPill>],
+    ['A menu that fits the row', 'An empty time no longer offers Move players out, Mark row paid, Check in row or Clear this time.', <StatusPill tone="done">Built</StatusPill>],
+    ['Move players', 'Pick which players move, the day, the course and the time. From a reservation it starts with that reservation only. Only times with room are offered.', <StatusPill tone="done">Built</StatusPill>],
+    ['Cut, copy and paste', 'In a reservation’s menu. Go to any day and tap an open spot. A copy starts unpaid and not checked in.', <StatusPill tone="open">Question open</StatusPill>],
+    ['Send to back 9', 'Next to Move in the reservation and in its menu, when the back 9 has room at that time. From the back it sends to the front.', <StatusPill tone="open">Question open</StatusPill>],
+    ['Override price for 9 and 18', 'Two green fee fields instead of one, on one time or several.', <StatusPill tone="done">Built</StatusPill>],
+  ]}
+/>
+<P>
+  <DocLink href={altPrototype('tablet', '#/tee-sheet')}>Tee sheet in Alt</DocLink> · <DocLink href={altPrototype('tablet', '#/tee-sheet?modal=prices&t=1512')}>Prices at 3:12 PM</DocLink> · Stories: <DocLink to="prototypes-alt-moving-reservations--drag-and-drop">moving reservations</DocLink>, <DocLink to="prototypes-alt-selecting-several-times--pick-three">selecting several times</DocLink>, <DocLink to="prototypes-alt-prices-at-a-tee-time--row-menu">prices</DocLink> · <DocLink to="reviews-dec-28-feedback-from-the-dec-23-call-summary--overview">Dec 28 review</DocLink>
+</P>
+</Section>
 
 <Section title="Alt 0.2 · The Dec 17 call with Weston" intro="Dec 17, 2026. Weston walked through the tee sheet, the 27-hole at-a-glance proposal and the register proposals. Each change below is one thing he raised, built only in Alt.">
 

@@ -18,8 +18,8 @@ import { customerForPhone, liveCustomer, roster, type CustomerEdits } from '../d
 import { bookingName } from '../data/customers';
 
 import type { Customer } from '../data/customers';
-import type { Booking } from '../types';
-import { rateBand } from './rates';
+import type { Booking, TimeRowPrice } from '../types';
+import { rateBand, rowGreenFee } from './rates';
 
 /**
  * What a seat is sold on — the rate, the transport and the discount behind its price.
@@ -47,6 +47,8 @@ export interface SeatPricingContext {
    * class this whole round keeps running into.
    */
   customers?: CustomerEdits;
+  /** Alt: the price on this tee time's row. It takes the public rate's place in the grid. */
+  rowPrice?: TimeRowPrice;
 }
 
 /**
@@ -84,7 +86,12 @@ function bookingDate(b: Booking): Date {
  * League Rate, which its golfers are placed on. No other booking has one, so no other grid changes.
  */
 export const seatRateGrid = (b: Booking, holes: 9 | 18, ctx: SeatPricingContext = {}): GreenFeeRate[] => {
-  const grid = ratesForTeeTime(rateBand(b.timeMin), bookingDate(b), holes, ctx.catalog ?? 'standard');
+  const row = ctx.rowPrice;
+  const grid = ratesForTeeTime(rateBand(b.timeMin), bookingDate(b), holes, ctx.catalog ?? 'standard').map((r) =>
+    row && r.rack
+      ? { ...r, name: row.label || r.name, p18: rowGreenFee(row, 18) ?? r.p18, p9: rowGreenFee(row, 9) ?? r.p9 }
+      : r,
+  );
   const league = Boolean(b.groupId) && (b.guests ?? []).some((g) => g?.leagueGolferId);
   return league && !grid.some((r) => r.id === LEAGUE_RATE.id) ? [...grid, LEAGUE_RATE] : grid;
 };

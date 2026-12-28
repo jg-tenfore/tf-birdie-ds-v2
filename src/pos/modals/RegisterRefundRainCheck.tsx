@@ -12,6 +12,7 @@ import { plainName } from '../logic/customer-search';
 import { tenderLabel } from '../logic/order-lookup';
 import { refundAmount, refundableQty } from '../logic/orders';
 import { orderNumberFromId, playerFee } from '../logic/reservation';
+import { rateContext } from '../state/rate-context';
 import { seatRecord, seatSuggestedRecord } from '../logic/seat-pricing';
 import { managerNeededFor } from '../state/checkout';
 import { lookupOrder, refundPlan } from '../state/operations';
@@ -101,7 +102,7 @@ export function SeatRefundOrRainCheck({ action }: { action: 'refund' | 'rainchec
   const holder = customer ?? (who === 'find' ? found : null);
   const holderName = holder ? plainName(holder) : who === 'add' && draftReady ? `${draft.first.trim()} ${draft.last.trim()}`.trim() : null;
   const needsManager = action === 'refund' && managerNeededFor(state, 'refund');
-  const suggested = back > 0 ? back : b && row ? playerFee(b, row.idx) : 0;
+  const suggested = back > 0 ? back : b && row ? playerFee(b, row.idx, state.rowPriceWins ? rateContext(state) : undefined) : 0;
   const amount = typed == null ? suggested : Math.max(0, Number(typed) || 0);
   const expires = mdyAfter(demoNow(), RAIN_CHECK_RULES.expirationDays);
 

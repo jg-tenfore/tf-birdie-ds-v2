@@ -48,7 +48,8 @@ import type { PosState } from './state/pos-store';
 import { PosProvider, usePos } from './state/PosProvider';
 import { useUrlSync } from './state/useUrlSync';
 import { useDemoDayFill } from './state/use-demo-day-fill';
-import { EditionProvider, useV1V2, useWestonEdits } from './edition';
+import { SheetUndoBar } from './components/SheetBars';
+import { EditionProvider, useAlt, useV1V2, useWestonEdits } from './edition';
 import type { Edition } from './edition';
 
 /**
@@ -159,6 +160,9 @@ export function PosAppBody({ syncUrl }: { syncUrl?: boolean } = {}) {
     // V1 → V2, Nov 26: checkout prices by Buck — per-line tax, service charges, discounts.
     dispatch({ type: 'setBuckCheckout', on: v1v2 });
   }, [v1v2, dispatch]);
+  // Alt (Dec 23 call): dynamic prices on the sheet, and the reservation charges its row's price.
+  const alt = useAlt();
+  useLayoutEffect(() => dispatch({ type: 'setRowPriceWins', on: alt }), [alt, dispatch]);
   useDemoDayFill(useWestonEdits());
   // V1 → V2's screens exist only in V1 → V2. The nav already dims their tiles elsewhere, but a
   // route resolves in any edition — so `#/courts` used to draw the court sheet inside Weston
@@ -223,6 +227,7 @@ export function PosAppBody({ syncUrl }: { syncUrl?: boolean } = {}) {
       <CartSignoutModal />
       <ModalHost />
       <ContextMenus />
+      {alt && <SheetUndoBar />}
       {/* V1 → V2, Wave 3: nobody signed in covers everything, dialogs included. */}
       {v1v2 && <SignInScreen />}
 

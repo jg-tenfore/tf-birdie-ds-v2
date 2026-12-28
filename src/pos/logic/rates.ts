@@ -35,7 +35,16 @@ export interface RateContext {
    * pays its booking class's flat cart fee — the authored editions' totals depend on that.
    */
   transportFromRow?: boolean;
+  /**
+   * Alt (Dec 23 call): a price on the row is what its unpaid public players pay, booked before or
+   * after it was set. Off, a player nobody touched keeps the price they were booked at.
+   */
+  rowPriceWins?: boolean;
 }
+
+/** The green fee a row's price sets for a length, or `null` when it leaves the published one. */
+export const rowGreenFee = (p: TimeRowPrice | undefined, holes: 9 | 18): number | null =>
+  (holes === 9 && p?.fee9 !== undefined ? p.fee9 : p?.fee) ?? null;
 
 export type RateBand = 'early' | 'peak' | 'twilight';
 
@@ -113,7 +122,7 @@ export function rateCardFee(
   rateClass: string = bookingRateClass(b, rateBand(b.timeMin)),
 ): number {
   const band = rateBand(b.timeMin);
-  const override = rates.timePrices?.[bookingRowKey(b)]?.fee;
+  const override = rowGreenFee(rates.timePrices?.[bookingRowKey(b)], holes);
   if (override != null && rateClass !== MEMBER_RATE) return override;
   const row = RATE_PRICING[band].find((r) => r.rate === rateClass);
   if (!row) return 0;
