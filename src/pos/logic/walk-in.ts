@@ -3,7 +3,7 @@ import { TIMES, toDateStr } from '../data/courses';
 import { ROUND_STEP } from '../data/config';
 import type { Booking, Course, Golfer, TimeRowPrice } from '../types';
 import { largestFit, runsAt } from './bookings';
-import { rateCardFee } from './rates';
+import { bookingRowKey, rateCardFee, rowGreenFee } from './rates';
 
 /**
  * Walk-ins as reservations (Weston Edits).
@@ -92,7 +92,20 @@ export interface WalkInContext {
   bookings: Booking[];
   courses: Course[];
   timePrices?: Record<string, TimeRowPrice>;
+  /** Alt: see `RateContext.rowPriceWins`. */
+  rowPriceWins?: boolean;
 }
+
+/** The everyday rate: the one a tee time's own price takes the place of. */
+export const isPublicRate = (name: string): boolean => /^Guest Rate/i.test(name);
+
+/**
+ * The seat fee that holds a rate someone picked by name, such as Replay, when a tee time's price
+ * would replace it (Alt). The guest rate follows the tee time's price, so it isn't held, and a
+ * member rate is priced from the membership. A member keeps their membership whatever was picked.
+ */
+export const heldRateFee = (rate: WalkInRate, rowPriceWins: boolean | undefined): number | undefined =>
+  rowPriceWins && !isPublicRate(rate.name) && !/Member/i.test(rate.name) ? rate.price : undefined;
 
 /**
  * The walk-in booking to add: one player (staff add the rest on the reservation), status
@@ -125,8 +138,10 @@ export function planWalkIn(
   // One past the highest walk-in so far — not the count, which repeats after a delete.
   const seq = 1 + ctx.bookings.reduce((m, b) => Math.max(m, Number(/^walkin-(\d+)$/.exec(b.id)?.[1] ?? 0)), 0);
   const g = opts.golfer;
+  const onRow = ctx.rowPriceWins ? rowGreenFee(ctx.timePrices?.[bookingRowKey({ date, timeMin: at.timeMin })], holes) : null;
+  const held = opts.rate && !g?.memberType ? heldRateFee(opts.rate, ctx.rowPriceWins) : undefined;
   const price = opts.rate
-    ? opts.rate.price
+    ? ((isPublicRate(opts.rate.name) ? onRow : null) ?? opts.rate.price)
     : rateCardFee({ status: 'walkin', timeMin: at.timeMin, date }, holes, { timePrices: ctx.timePrices });
 
   return {
@@ -144,7 +159,7 @@ export function planWalkIn(
     pay: 'open',
     price,
     holes: holes === 18 ? '18H' : '9H',
-    playerStates: [{ paid: false, step: ROUND_STEP.notArrived, noShow: false }],
+    playerStates: [{ paid: false, step: ROUND_STEP.notArrived, noShow: false, ...(held !== undefined && { fee: held }) }],
     ...(g && {
       guests: [
         { name: g.name, phone: g.phone, email: g.email, memberType: g.memberType, hcp: g.hcp, crmId: g.id },

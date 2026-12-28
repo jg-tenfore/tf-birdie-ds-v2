@@ -9,6 +9,7 @@ import { useAlt, useWestonEdits } from '../edition';
 import { DatePickerPopover } from './DatePickerPopover';
 import { ListView } from './ListView';
 import { SwitchButton } from './PosView';
+import { PasteBar, TimeSelectBar } from './SheetBars';
 import { TeeSheetGrid } from './TeeSheetGrid';
 import { TeeSheetSettingsPanel } from './TeeSheetSettingsPanel';
 import { Icon } from './primitives';
@@ -32,9 +33,12 @@ export function TeeSheetView({ syncUrl }: { syncUrl?: boolean } = {}) {
   const setGlance = (on: boolean) => dispatch({ type: 'patchSettings', patch: { glance: on } });
 
   return (
-    <Stack sx={{ flex: 1, minWidth: 0, height: '100%' }}>
+    <Stack sx={{ flex: 1, minWidth: 0, height: '100%', ...(alt && { position: 'relative' }) }}>
       <TeeSheetToolbar />
       {state.multiSelectActive && <MultiSelectBar />}
+      {/* Alt (Dec 23 call): picking several times, and a copied or cut reservation. */}
+      {alt && !glance && state.timeSelect && state.teeSheetMode === 'cal' && <TimeSelectBar />}
+      {alt && !glance && state.teeSheetMode === 'cal' && <PasteBar />}
       {/*
         Alt, Dec 18: At a glance is an extra on this sheet, not a different screen. The toolbar
         above stays as it is; under it, the rotation view for the club's layout (on), or the

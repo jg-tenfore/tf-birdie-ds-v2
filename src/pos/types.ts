@@ -171,6 +171,8 @@ export interface PlayerState {
    */
   holes?: 9 | 18;
   fee?: number;
+  /** Alt: the green fee a paid player was charged, kept when the row's price changes later. */
+  paidFee?: number;
   transport?: Transport;
   /**
    * The rate this seat is sold on (`rate-catalog.ts`), chosen from the tile grid.
@@ -492,6 +494,12 @@ export interface TimeRowPrice {
   label?: string;
   /** Green fee override. */
   fee?: number | null;
+  /** Alt: the 9-hole green fee. Absent, `fee` covers both lengths; `null` keeps the published one. */
+  fee9?: number | null;
+  /** Alt: set by the pricing partner, not by staff. Shown and charged, but never a banner. */
+  dynamic?: boolean;
+  /** Alt: covered by the price on an earlier row, whose banner speaks for it. */
+  inRange?: boolean;
   walking?: number | null;
   cart?: number | null;
   walkingCart?: number | null;

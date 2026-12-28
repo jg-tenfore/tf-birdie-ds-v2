@@ -1,0 +1,86 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocButton, DocLink, DocPage, DocTable, Pill, Section, altPrototype } from '../../../stories/docs-kit/docs-kit';
+import { STATUS } from './TopicCards';
+import { TOPICS } from './topics';
+
+<Meta title="Reviews/Dec 28 – Feedback from the Dec 23 call/Summary" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 28, 2026"
+  title="Feedback from the Dec 23 call"
+  pills={<><Pill>Weston and Justin</Pill><Pill tone="brand">{TOPICS.length} tee sheet topics</Pill><Pill tone="amber">{TOPICS.filter((t) => t.question).length} questions for Weston</Pill></>}
+  actions={<><DocButton to="reviews-dec-28-feedback-from-the-dec-23-call-topic-by-topic--overview">Topic by topic</DocButton><DocLink href={altPrototype('tablet', '#/tee-sheet')}>Open the tee sheet in Alt</DocLink><DocLink to="reviews-dec-28-selecting-several-times--overview">Try the three ways to select times</DocLink></>}
+>
+  Weston puts the tee sheet at 80 to 85% done. What’s left is mostly where the less common jobs should live. Everything raised about the tee sheet on the call now works in Alt, on the tablet, so it can be tried instead of described. The current Birdie and the phone haven’t changed. The questions below are what’s left to settle before Weston is away from Dec 30.
+</Banner>
+
+<Section title="Try it in Alt" intro="Each one takes a few seconds on the Alt tee sheet. Scroll to about 2:30 PM, where there is room to move people around.">
+<DocTable
+  columns={['Try', 'How']}
+  widths={['28%', '72%']}
+  rows={[
+    [<strong>Drag and drop</strong>, 'Drag a reservation to another time or the other nine. With a finger, hold it first. Undo appears at the bottom.'],
+    [<strong>Select several times</strong>, 'Hold 3:12 PM or right-click it, tap the 3:20 and 3:28 rows, then pick Block, Add note or Override price.'],
+    [<strong>Prices for a time</strong>, 'Press 3:12 PM, then Prices at this time. Tap an open spot at 3:12 to see a new booking offer the same price.'],
+    [<strong>Move some players</strong>, 'Right-click a reservation, or open it, then Move. Untick who stays, and pick a day and time.'],
+    [<strong>Cut, copy and paste</strong>, 'Right-click a reservation, pick Cut or Copy, go to any day and tap a spot with a clipboard.'],
+    [<strong>Send to back 9</strong>, 'Open Lowe at 2:32 PM on the front. It’s next to Move.'],
+  ]}
+/>
+</Section>
+
+<Section title="Questions for Weston">
+<DocTable
+  columns={['Topic', 'Question', 'Recommended']}
+  widths={['22%', '43%', '35%']}
+  rows={[
+    ['Selecting several times', <>Is <DocLink to="reviews-dec-28-selecting-several-times--hold-then-tap">A, hold then tap</DocLink> right, or would you rather have <DocLink to="reviews-dec-28-selecting-several-times--select-button">B, a button</DocLink>, or <DocLink to="reviews-dec-28-selecting-several-times--drag-down">C, drag</DocLink>?</>, 'A. It’s what staff do in Birdie now, and it’s the one in Alt.'],
+    ['Dynamic prices', 'Are the other rates worked out from the dynamic price, or do they keep their own?', 'No recommendation. This depends on the pricing partner. In Alt they keep their own.'],
+    ['Dragging a reservation', 'A paid group moves without a warning, only with Undo. Is that enough?', 'Yes. A question on every move would slow staff down.'],
+    ['Copy, cut and paste', 'Is cut and paste still worth keeping now that Move has a date? Do staff use copy?', 'Keep copy if it’s used. Drop cut and paste if Move and dragging cover it.'],
+    ['Send to the back 9', 'Same time, or the time they’d reach the back 9?', 'Same time, as in Alt, if that’s how Birdie does it.'],
+  ]}
+/>
+</Section>
+
+<Section title="Every tee sheet topic">
+<DocTable
+  columns={['#', 'Topic', 'Status', 'In Alt now']}
+  widths={['5%', '24%', '18%', '53%']}
+  rows={TOPICS.map((t, i) => [String(i + 1), <strong>{t.title}</strong>, STATUS[t.status], t.alt])}
+/>
+</Section>
+
+<Section title="Problems found while checking" intro="Not raised on the call. They turned up when each topic was tried in the prototype. All three are fixed in Alt and still there in the current V2.">
+<DocTable
+  columns={['Problem in the current V2', 'In Alt']}
+  widths={['50%', '50%']}
+  rows={[
+    ['A price set on a row doesn’t reach the reservation. With $45 set at 2:32 PM, the reservation at 2:32 still charges $26.', 'The reservation, a new booking and the register all charge the row’s price. Players who already paid keep what they paid.'],
+    ['A price set on a row is the same for 9 and 18 holes.', 'Override price has a field for each.'],
+    ['Move inside a reservation selects everyone at that time. From Cook’s at 2:16 PM it selects four reservations and 9 players.', 'It starts with that reservation only.'],
+  ]}
+/>
+</Section>
+
+<Section title="The rest of the call" intro="Next steps and updates beyond the tee sheet design, as they stood on Dec 23.">
+<DocTable
+  columns={['Topic', 'Who', 'Where it stood']}
+  widths={['24%', '18%', '58%']}
+  rows={[
+    ['Building the V2 tee sheet', 'Cody', 'Expected to take it on once these questions are settled, while Matt finishes tables. The goal is to retire Birdie 1 as the pages get done.'],
+    ['V2 designs', 'Matt', 'Positive about the designs so far. More feedback expected this week.'],
+    ['User testing', 'Justin', 'Look into platforms that run tests with real users, ideally ones that connect to AI tools, and share what’s out there with Weston. Weston would also like to turn changes on for real users and compare versions.'],
+    ['Usage data', 'No owner yet', 'Both want to see where people get stuck or drop off, to know what to improve first.'],
+    ['JackRabbit kiosk', 'Justin, then Igor', 'Turn the reviewed designs into Linear tickets for Igor, to finish before the PGA Show. Only flow and logic changes, about a day of work by Weston’s estimate.'],
+    ['PGA Show demos', 'Weston', 'Ask Jonathan and Austin what they need, and whether Justin can set up demos for them.'],
+    ['Demo account', 'No owner yet', 'Sales demos share an account with QA testing. Weston would like sales to have its own, with complete products and photos.'],
+    ['Customizing Crane', 'Hamlet', 'Will build the Buck side on returning, then Crane follows. Jared and Jonathan both like the approach of limited choices that keep the app looking good.'],
+    ['Instructor flow', 'Martin', 'Next is for Martin to use it and find what’s missing.'],
+  ]}
+/>
+</Section>
+
+</DocPage>

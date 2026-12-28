@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Banner, DocLink, DocPage, altPrototype } from '../../../stories/docs-kit/docs-kit';
+import { TopicCards } from './TopicCards';
+
+<Meta title="Reviews/Dec 28 – Feedback from the Dec 23 call/Topic by topic" />
+
+<DocPage>
+
+<Banner
+  eyebrow="Review · Dec 28, 2026"
+  title="Topic by topic"
+  actions={<><DocLink to="reviews-dec-28-feedback-from-the-dec-23-call-summary--overview">Summary</DocLink><DocLink href={altPrototype('tablet', '#/tee-sheet')}>Open Alt</DocLink></>}
+>
+  Everything that came up about the tee sheet on Dec 23: what was said, how the current V2 works, and what Alt does now. Click a picture to see it full size.
+</Banner>
+
+<TopicCards />
+
+</DocPage>

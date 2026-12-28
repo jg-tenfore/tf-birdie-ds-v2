@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import { elevation, md3, radius } from '../../theme/tokens';
 import { ROUND_STEP } from '../data/config';
-import { formatTimeLabel } from '../data/courses';
-import { dayBookings } from '../state/pos-store';
+import { formatTimeLabel, toDateStr } from '../data/courses';
+import { dayBookings, visibleCourses } from '../state/pos-store';
+import type { Booking } from '../types';
 import { usePos } from '../state/PosProvider';
 import { Icon, PayBadge } from './primitives';
 import { Stack } from './Stack';
 import { checkInPlayer } from '../logic/bookings';
-import { useWestonEdits } from '../edition';
+import { useAlt, useWestonEdits } from '../edition';
+import { isMovable, placeParties } from '../logic/sheet-moves';
+import { clipBooking, everySeat, nineMove, useSheetMoves } from './use-sheet-moves';
 
 /**
  * The two right-click menus on the tee sheet.
@@ -49,6 +52,9 @@ type Entry =
  * are the window's, so there they are mapped into the frame's own unscaled space, and the menu
  * is kept inside the frame rather than the window. At 1:1 nothing is transformed and the
  * window's coordinates are the right ones, as they always were.
+ *
+ * `inFrame` (Alt) keeps the menu on the terminal at 1:1 too: its reservation menu is long enough to
+ * hang off the bottom of the device.
  */
 function placeMenu(
   x: number,
@@ -56,6 +62,7 @@ function placeMenu(
   width: number,
   height: number,
   host: HTMLElement | null,
+  inFrame: boolean,
 ): { left: number; top: number } {
   const frame = host?.closest<HTMLElement>('[data-pos-shell]');
   if (frame && frame.offsetWidth > 0) {
@@ -65,6 +72,12 @@ function placeMenu(
       return {
         left: Math.min((x - r.left) / scale, frame.offsetWidth - width - 8),
         top: Math.min((y - r.top) / scale, Math.max(8, frame.offsetHeight - height - 8)),
+      };
+    }
+    if (inFrame) {
+      return {
+        left: Math.min(x, Math.min(r.right, window.innerWidth) - width - 8),
+        top: Math.min(y, Math.max(r.top + 8, Math.min(r.bottom, window.innerHeight) - height - 8)),
       };
     }
   }
@@ -88,6 +101,7 @@ function MenuShell({
   width?: number;
 }) {
   const { dispatch } = usePos();
+  const alt = useAlt();
   // The backdrop, once mounted — how the menu finds the terminal frame it opened in.
   const [host, setHost] = useState<HTMLElement | null>(null);
   // The menu's real height once drawn. It used to be assumed at 460, but the booking menu runs
@@ -97,7 +111,11 @@ function MenuShell({
   const measure = (el: HTMLElement | null) => {
     if (el && el.offsetHeight > 0 && el.offsetHeight !== height) setHeight(el.offsetHeight);
   };
-  const { left, top } = placeMenu(x, y, width, height, host);
+  const { left, top } = placeMenu(x, y, width, height, host, alt);
+  const frame = alt ? host?.closest<HTMLElement>('[data-pos-shell]') : null;
+  const frameH = frame?.offsetHeight;
+  // In a scaled frame the menu is measured in the frame's own pixels, so the window's height doesn't apply.
+  const scaled = Boolean(frame && Math.abs(frame.getBoundingClientRect().width / frame.offsetWidth - 1) > 0.001);
 
   return (
     <>
@@ -123,6 +141,8 @@ function MenuShell({
           borderRadius: `${radius.lg}px`,
           boxShadow: elevation.e3,
           overflow: 'hidden',
+          // Alt's reservation menu is longer than a short terminal, so it scrolls inside itself.
+          ...(alt && { maxHeight: !frameH ? 'calc(100% - 16px)' : scaled ? frameH - 16 : `min(${frameH - 16}px, 100vh - 16px)`, overflowY: 'auto' }),
         }}
       >
         {header}
@@ -203,6 +223,8 @@ function MenuShell({
 function BookingMenu() {
   const { state, dispatch, toast } = usePos();
   const weston = useWestonEdits();
+  const alt = useAlt();
+  const { move } = useSheetMoves();
   // Weston Edits: "Booking details" is the reservation panel, not the dialog.
   const openDetails = (bookingId: string) =>
     dispatch(
@@ -231,6 +253,7 @@ function BookingMenu() {
       patch: { playerStates: b.playerStates.map((p) => (p.noShow ? p : { ...p, step })) },
     });
 
+  const nine = alt && isMovable(b) ? nineMove(state, b) : null;
   const header = (
     <Box sx={{ p: '10px 14px 8px', borderBottom: `1px solid ${md3.surfaceContainer}`, bgcolor: md3.surfaceContainer }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
@@ -330,6 +353,29 @@ function BookingMenu() {
           run: () => openDetails(b.id),
         },
 
+        // Alt (Dec 23 call): every way to move this reservation, together.
+        ...(alt
+          ? [
+                    { section: 'Move and copy' },
+                    {
+                      icon: 'swap_horiz',
+                      label: 'Move players',
+                      run: () => dispatch({ type: 'openModal' as const, modal: { kind: 'movePlayers' as const, timeMin: b.timeMin, bookingId: b.id } }),
+                    },
+                    ...(nine ? [{ icon: 'call_split', label: nine.label, run: () => void move([everySeat(b)], nine.to) }] : []),
+                    {
+                      icon: 'content_cut',
+                      label: 'Cut',
+                      run: () => dispatch({ type: 'setSheetClip' as const, clip: { bookingId: b.id, mode: 'cut' as const } }),
+                    },
+                    {
+                      icon: 'content_copy',
+                      label: 'Copy',
+                      run: () => dispatch({ type: 'setSheetClip' as const, clip: { bookingId: b.id, mode: 'copy' as const } }),
+                    },
+                  ]
+                : []),
+
         { section: 'Check-in' },
         {
           icon: 'how_to_reg',
@@ -403,11 +449,15 @@ function BookingMenu() {
           label: 'Select multiple',
           run: () => dispatch({ type: 'enterMultiSelect', seedId: b.id }),
         },
-        {
-          icon: 'swap_horiz',
-          label: 'Move players',
-          run: () => dispatch({ type: 'openModal', modal: { kind: 'movePlayers', timeMin: b.timeMin } }),
-        },
+        ...(alt
+          ? []
+          : [
+              {
+                icon: 'swap_horiz',
+                label: 'Move players',
+                run: () => dispatch({ type: 'openModal' as const, modal: { kind: 'movePlayers' as const, timeMin: b.timeMin } }),
+              },
+            ]),
         {
           icon: 'person_off',
           label: 'Mark no-show',
@@ -454,12 +504,26 @@ function BookingMenu() {
  */
 function TimeLabelMenu() {
   const { state, dispatch, toast } = usePos();
+  const alt = useAlt();
+  const { paste } = useSheetMoves();
   const menu = state.contextMenu;
   if (menu?.kind !== 'timeLabel') return null;
 
   const timeMin = menu.timeMin;
   const atTime = dayBookings(state).filter((b) => b.timeMin === timeMin);
   const count = atTime.reduce((s, b) => s + b.players, 0);
+  // Alt (Dec 23 call): the menu fits the row. Player actions show only when there are players.
+  const parties = alt ? atTime.filter(isMovable) : atTime;
+  const hasParty = !alt || parties.length > 0;
+  const clip = alt ? clipBooking(state) : null;
+  const pasteHere = (b: Booking) => {
+    // Its own course when there's room, else the first course that has some.
+    const ids = [b.course, ...visibleCourses(state).map((c) => c.id).filter((id) => id !== b.course)];
+    const day = toDateStr(state.currentDate);
+    const others = state.sheetClip?.mode === 'cut' ? state.bookings.filter((x) => x.id !== b.id) : state.bookings;
+    const fits = (id: string) => placeParties(others, [b.players], state.courses.find((c) => c.id === id), { date: day, course: id, timeMin });
+    paste({ date: day, course: ids.find(fits) ?? b.course, timeMin });
+  };
   const dayShort = state.currentDate.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
@@ -483,6 +547,17 @@ function TimeLabelMenu() {
       header={header}
       entries={[
         { section: 'This time row' },
+        // Alt (Dec 23 call): first, because a caller asking the price is why staff press a time.
+        ...(alt
+          ? [
+                    {
+                      icon: 'payments',
+                      label: 'Prices at this time',
+                      run: () => dispatch({ type: 'openModal' as const, modal: { kind: 'timeRates' as const, timeMin } }),
+                    },
+                    ...(clip ? [{ icon: 'content_paste', label: `Paste ${clip.name}`, run: () => pasteHere(clip) }] : []),
+                  ]
+                : []),
         {
           icon: 'block',
           label: 'Block this time',
@@ -500,6 +575,9 @@ function TimeLabelMenu() {
           label: 'Override price',
           run: () => dispatch({ type: 'openModal', modal: { kind: 'timePrice', timeMin } }),
         },
+        ...(alt
+          ? [{ icon: 'check_box', label: 'Select several times', run: () => dispatch({ type: 'setTimeSelect' as const, times: [timeMin] }) }]
+          : []),
 
         { section: 'Groups' },
         {
@@ -507,58 +585,67 @@ function TimeLabelMenu() {
           label: 'Create league / outing',
           run: () => dispatch({ type: 'openModal', modal: { kind: 'league', timeMin } }),
         },
-        {
-          icon: 'swap_horiz',
-          label: 'Move players out',
-          run: () => dispatch({ type: 'openModal', modal: { kind: 'movePlayers', timeMin } }),
-        },
-
-        { section: 'Bulk' },
-        {
-          icon: 'paid',
-          label: 'Mark row paid',
-          badge: String(atTime.length),
-          run: () => {
-            atTime.forEach((b) =>
-              dispatch({
-                type: 'patchBooking',
-                bookingId: b.id,
-                patch: { pay: 'paid', playerStates: b.playerStates.map((p) => ({ ...p, paid: true })) },
-              }),
-            );
-            toast(`${formatTimeLabel(timeMin)} · ${atTime.length} marked paid`);
-          },
-        },
-        {
-          icon: 'how_to_reg',
-          label: 'Check in row',
-          run: () => {
-            atTime.forEach((b) =>
-              dispatch({
-                type: 'patchBooking',
-                bookingId: b.id,
-                patch: { playerStates: b.playerStates.map(checkInPlayer) },
-              }),
-            );
-            toast(`${formatTimeLabel(timeMin)} · checked in`);
-          },
-        },
-        {
-          icon: 'delete_sweep',
-          label: 'Clear this time',
-          destructive: true,
-          run: () =>
-            dispatch({
-              type: 'openModal',
-              modal: {
-                kind: 'confirm',
-                title: `Clear ${formatTimeLabel(timeMin)}?`,
-                body: `${atTime.length} tee time${atTime.length === 1 ? '' : 's'} across all courses will be removed and the slots released.`,
-                confirmLabel: 'Clear time',
-                onConfirm: `clearTime:${timeMin}`,
+        ...(hasParty
+          ? [
+              {
+                icon: 'swap_horiz',
+                label: 'Move players out',
+                run: () => dispatch({ type: 'openModal', modal: { kind: 'movePlayers', timeMin } }),
               },
-            }),
-        },
+
+              { section: 'Bulk' },
+              {
+                icon: 'paid',
+                label: 'Mark row paid',
+                badge: String(parties.length),
+                run: () => {
+                  parties.forEach((b) =>
+                    dispatch({
+                      type: 'patchBooking',
+                      bookingId: b.id,
+                      patch: { pay: 'paid', playerStates: b.playerStates.map((p) => ({ ...p, paid: true })) },
+                    }),
+                  );
+                  toast(`${formatTimeLabel(timeMin)} · ${parties.length} marked paid`);
+                },
+              },
+              {
+                icon: 'how_to_reg',
+                label: 'Check in row',
+                run: () => {
+                  parties.forEach((b) =>
+                    dispatch({
+                      type: 'patchBooking',
+                      bookingId: b.id,
+                      patch: { playerStates: b.playerStates.map(checkInPlayer) },
+                    }),
+                  );
+                  toast(`${formatTimeLabel(timeMin)} · checked in`);
+                },
+              },
+            ] satisfies Entry[]
+          : []),
+        // A row with only a block on it still has something to clear.
+        ...(!alt || atTime.length > 0
+          ? [
+              {
+                icon: 'delete_sweep',
+                label: 'Clear this time',
+                destructive: true,
+                run: () =>
+                  dispatch({
+                    type: 'openModal',
+                    modal: {
+                      kind: 'confirm',
+                      title: `Clear ${formatTimeLabel(timeMin)}?`,
+                      body: `${atTime.length} tee time${atTime.length === 1 ? '' : 's'} across all courses will be removed and the slots released.`,
+                      confirmLabel: 'Clear time',
+                      onConfirm: `clearTime:${timeMin}`,
+                    },
+                  }),
+              },
+            ] satisfies Entry[]
+          : []),
       ]}
     />
   );

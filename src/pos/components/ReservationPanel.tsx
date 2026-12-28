@@ -21,6 +21,8 @@ import { BookingMemberDot, Icon, PayBadge } from './primitives';
 import { Stack } from './Stack';
 import { seatRecord } from '../logic/seat-pricing';
 import { useAlt, useV1V2 } from '../edition';
+import { isMovable } from '../logic/sheet-moves';
+import { everySeat, nineMove, useSheetMoves } from './use-sheet-moves';
 import { useLeftPanelWidth } from '../device-context';
 import { WalkInTimePicker } from './WalkInTimePicker';
 import { isFreshWalkIn } from '../logic/walk-in';
@@ -346,6 +348,9 @@ function useRoomyBody(el: HTMLElement | null): boolean {
  */
 export function CheckInFooter({ booking: b }: { booking: Booking }) {
   const { state, dispatch } = usePos();
+  const alt = useAlt();
+  const { move } = useSheetMoves();
+  const nine = alt && isMovable(b) ? nineMove(state, b) : null;
   // The exact order Check in & pay will build, totalled by the one function the register,
   // checkout and the reader use — green fees, transport and tax, with settled seats at $0.
   const rates = rateContext(state);
@@ -436,10 +441,14 @@ export function CheckInFooter({ booking: b }: { booking: Booking }) {
       </Stack>
       <Stack direction="row" gap={0.75} alignItems="center">
         <OutlineButton
-          onClick={() => dispatch({ type: 'openModal', modal: { kind: 'movePlayers', timeMin: b.timeMin } })}
+          onClick={() =>
+            dispatch({ type: 'openModal', modal: { kind: 'movePlayers', timeMin: b.timeMin, ...(alt && { bookingId: b.id }) } })
+          }
         >
           Move
         </OutlineButton>
+        {/* Alt (Dec 23 call): only on an 18 with a front and back nine, and only when there's room. */}
+        {nine && <OutlineButton onClick={() => move([everySeat(b)], nine.to)}>{nine.label}</OutlineButton>}
         <OutlineButton
           destructive
           onClick={() =>

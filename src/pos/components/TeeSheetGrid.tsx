@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, ButtonBase, Tooltip, Typography } from '@mui/material';
 import { grid as gridTokens, md3, noteColors, radius, shifts } from '../../theme/tokens';
 import { DEMO_TODAY, demoNow, minutesOfDay } from '../data/bookings';
-import { TIMES, formatTimeLabel } from '../data/courses';
+import { TIMES, formatTimeLabel, toDateStr } from '../data/courses';
 import { moneyShort } from '../logic/cart';
 import { openRuns } from '../logic/openings';
 import { dayBookings, timeRowKey, visibleCourses } from '../state/pos-store';
@@ -10,6 +10,8 @@ import { usePos } from '../state/PosProvider';
 import type { Booking, Course, TimeSlot } from '../types';
 import { useAlt, useV1V2 } from '../edition';
 import { playerName } from '../logic/reservation';
+import { SheetDragLayer } from './SheetDragLayer';
+import { clipBooking, useSheetMoves } from './use-sheet-moves';
 import { CourseInfoCallout } from './CourseInfoCallout';
 import { Icon, MemberDot } from './primitives';
 import { Stack } from './Stack';
@@ -32,6 +34,7 @@ import { usePanelSqueeze, useScrollBookingIntoView } from './use-scroll-booking-
  */
 export function TeeSheetGrid() {
   const { state, dispatch } = usePos();
+  const alt = useAlt();
   const courses = visibleCourses(state);
   const bookings = dayBookings(state);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -187,6 +190,11 @@ export function TeeSheetGrid() {
           const noteKey = timeRowKey(state.currentDate, t.totalMin);
           const note = state.timeNotes[noteKey];
           const priceOverride = state.timePrices[noteKey];
+          // Alt: a dynamic price is on many rows, so it keeps the "$" and leaves out the banner. A
+          // price set over several times has one banner, on the first.
+          const banner = priceOverride && !(alt && (priceOverride.dynamic || priceOverride.inRange));
+          const picking = alt && state.timeSelect !== null;
+          const picked = picking && state.timeSelect!.includes(t.totalMin);
 
           return (
             <Box key={t.totalMin}>
@@ -233,21 +241,30 @@ export function TeeSheetGrid() {
                 </Stack>
               )}
 
-              {priceOverride && <PriceOverrideBanner timeMin={t.totalMin} />}
+              {banner && <PriceOverrideBanner timeMin={t.totalMin} />}
 
               <Stack
                 ref={nowAnchor?.totalMin === t.totalMin ? nowRowRef : undefined}
                 direction="row"
+                data-sheet-row={t.totalMin}
+                // While picking times the whole row is the target, not only the narrow time column.
+                {...(picking && {
+                  onClickCapture: (e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    dispatch({ type: 'toggleTimeSelect', timeMin: t.totalMin });
+                  },
+                })}
                 sx={{
                   height: rowH,
                   borderBottom: `1px solid ${md3.outlineVariant}`,
                   width: '100%',
-                  bgcolor: rowBg(t.h),
+                  bgcolor: picked ? md3.primaryContainer : rowBg(t.h),
                   position: 'relative',
+                  ...(picking && { cursor: 'pointer' }),
                 }}
               >
                 {nowAnchor?.totalMin === t.totalMin && <NowLine fraction={nowAnchor.fraction} />}
-                <TimeLabel time={t} hasOverride={Boolean(priceOverride)} />
+                <TimeLabel time={t} hasOverride={Boolean(priceOverride)} picked={picking ? picked : undefined} />
                 {courses.map((course, ci) => (
                   <CourseGroup
                     key={course.id}
@@ -264,6 +281,8 @@ export function TeeSheetGrid() {
           );
         })}
       </Box>
+
+      {alt && <SheetDragLayer scrollRef={scrollRef} />}
 
       {/* Read so the grid re-renders when the operator changes an unrelated setting. */}
       <Box sx={{ display: 'none' }}>{String(state.settings.colorblindMode)}</Box>
@@ -594,10 +613,13 @@ export function MenuPopover({
  * The time gutter cell. Clicking it opens the row menu — block the slot, note it,
  * price it, start a league, or move players out of it.
  */
-function TimeLabel({ time, hasOverride }: { time: TimeSlot; hasOverride: boolean }) {
+function TimeLabel({ time, hasOverride, picked }: { time: TimeSlot; hasOverride: boolean; /** Alt: set while picking times. */ picked?: boolean }) {
   const { dispatch } = usePos();
+  const alt = useAlt();
+  const hold = useHoldToPick(time.totalMin, picked !== undefined);
   return (
     <ButtonBase
+      {...(alt && { ...hold, 'aria-pressed': picked })}
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         dispatch({
@@ -622,8 +644,11 @@ function TimeLabel({ time, hasOverride }: { time: TimeSlot; hasOverride: boolean
         '&:hover': { bgcolor: md3.surfaceContainer, color: md3.primary },
       }}
     >
+      {picked !== undefined && (
+        <Icon name={picked ? 'check_box' : 'check_box_outline_blank'} size={18} color={picked ? md3.primary : md3.outline} />
+      )}
       {time.label}
-      {hasOverride && (
+      {hasOverride && picked === undefined && (
         <Box
           component="span"
           sx={{
@@ -648,6 +673,54 @@ function TimeLabel({ time, hasOverride }: { time: TimeSlot; hasOverride: boolean
   );
 }
 
+/**
+ * Hold a tee time, or right-click it, to start picking several — Alt, Dec 23 call. The two do the
+ * same thing. A tap still opens the row's menu.
+ */
+function useHoldToPick(timeMin: number, picking: boolean) {
+  const { dispatch } = usePos();
+  const press = useRef<{ x: number; y: number; timer: number } | null>(null);
+  const start = () => dispatch({ type: 'setTimeSelect', times: [timeMin] });
+  const stop = () => {
+    window.clearTimeout(press.current?.timer);
+    press.current = null;
+  };
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (picking || e.button !== 0) return;
+      const timer = window.setTimeout(() => {
+        press.current = null;
+        swallowNextClick();
+        start();
+      }, 450);
+      press.current = { x: e.clientX, y: e.clientY, timer };
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      if (press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) stop();
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onPointerLeave: stop,
+    onContextMenu: (e: React.MouseEvent) => {
+      e.preventDefault();
+      stop();
+      if (!picking) start();
+    },
+  };
+}
+
+/** Letting go after a hold also clicks, which would tick the held time straight back off. */
+function swallowNextClick() {
+  const swallow = (e: MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  const done = () => window.setTimeout(() => window.removeEventListener('click', swallow, true), 60);
+  window.addEventListener('pointerup', done, { once: true });
+  window.addEventListener('pointercancel', done, { once: true });
+}
+
 // ─── Cells and chips ────────────────────────────────────────────────────────
 
 /**
@@ -670,6 +743,10 @@ function CourseGroup({
 }) {
   const { state, dispatch } = usePos();
   const openBooking = useOpenBooking();
+  const alt = useAlt();
+  const { paste } = useSheetMoves();
+  // Alt: a copied or cut reservation waiting for a spot.
+  const clip = alt ? clipBooking(state) : null;
 
   const occupied = new Set<number>();
   for (const b of cellBookings) {
@@ -714,6 +791,8 @@ function CourseGroup({
             position: 'relative',
             minWidth: 0,
             cursor: 'pointer',
+            // Alt: holding a finger here lifts the reservation, so it must not select its text.
+            ...(alt && { userSelect: 'none', WebkitTouchCallout: 'none' }),
             // The booking the reservation panel is showing (Weston Edits), so the sheet
             // beside the panel still says which tee time is being worked.
             ...(state.reservationPanel?.bookingId === booking.id && {
@@ -747,6 +826,7 @@ function CourseGroup({
       // every cell in the row book the full opening.
       const slotIndex = si;
       const run = runs.get(slotIndex);
+      const canPaste = Boolean(clip && run && run.size >= clip.players);
       cells.push(
         <ButtonBase
           key={`e${slotIndex}`}
@@ -757,9 +837,19 @@ function CourseGroup({
           aria-label={
             locked
               ? `${course.name} ${formatTimeLabel(timeMin)} — course locked`
-              : `Book ${run?.nth ?? 1} player${(run?.nth ?? 1) === 1 ? '' : 's'} on ${course.name} at ${formatTimeLabel(timeMin)}`
+              : canPaste
+                ? `Paste ${clip!.name} on ${course.name} at ${formatTimeLabel(timeMin)}`
+                : `Book ${run?.nth ?? 1} player${(run?.nth ?? 1) === 1 ? '' : 's'} on ${course.name} at ${formatTimeLabel(timeMin)}`
           }
+          {...(alt && {
+            // The empty part of a row opens the row's menu too, by right-click or a hold.
+            onContextMenu: (e: React.MouseEvent) => {
+              e.preventDefault();
+              dispatch({ type: 'openContextMenu', menu: { kind: 'timeLabel', timeMin, x: e.clientX, y: e.clientY } });
+            },
+          })}
           onClick={() => {
+            if (clip) return void paste({ date: toDateStr(state.currentDate), course: course.id, timeMin }, slotIndex);
             dispatch({
               type: 'openModal',
               modal: {
@@ -783,7 +873,12 @@ function CourseGroup({
           }}
         >
           {!locked && (
-            <Icon name="add_circle" size={20} color={md3.outlineVariant} sx={{ transition: 'all .1s' }} />
+            <Icon
+              name={canPaste ? 'content_paste' : 'add_circle'}
+              size={20}
+              color={canPaste ? md3.primary : md3.outlineVariant}
+              sx={{ transition: 'all .1s', ...(clip && !canPaste && { opacity: 0.35 }) }}
+            />
           )}
         </ButtonBase>,
       );
@@ -794,6 +889,8 @@ function CourseGroup({
   return (
     <Stack
       direction="row"
+      data-sheet-course={course.id}
+      data-sheet-time={timeMin}
       sx={{
         flex: 1,
         minWidth: 0,
@@ -874,6 +971,7 @@ function BookingChip({ booking, compact }: { booking: Booking; compact: boolean 
           boxShadow: '0 0 0 5px rgba(37,99,235,.18)',
         }),
         ...(state.multiSelectActive && !isMultiSelected && { opacity: 0.82 }),
+        ...(state.sheetClip?.mode === 'cut' && state.sheetClip.bookingId === booking.id && { opacity: 0.45, borderStyle: 'dashed' }),
         '&:hover': { filter: 'brightness(.92)', transform: 'scale(1.03)' },
       }}
     >
@@ -1018,6 +1116,7 @@ function PriceOverrideBanner({ timeMin }: { timeMin: number }) {
 
   const parts = [
     entry.fee != null && `Fee ${moneyShort(entry.fee)}`,
+    entry.fee9 != null && `9 holes ${moneyShort(entry.fee9)}`,
     entry.walking != null && `Walk ${moneyShort(entry.walking)}`,
     entry.cart != null && `Cart ${moneyShort(entry.cart)}`,
     entry.walkingCart != null && `W+C ${moneyShort(entry.walkingCart)}`,

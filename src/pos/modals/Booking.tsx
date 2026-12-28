@@ -5,6 +5,9 @@ import { CATALOG } from '../data/catalog';
 import { TIMES, formatTimeLabel, toDateStr } from '../data/courses';
 import { largestFit, runsAt, slotsFree } from '../logic/bookings';
 import * as cart from '../logic/cart';
+import { rowGreenFee, timeRowKey } from '../logic/rates';
+import { heldRateFee, isPublicRate } from '../logic/walk-in';
+import { useAlt } from '../edition';
 import { dayBookings } from '../state/pos-store';
 import { useGolferRoster, usePos } from '../state/PosProvider';
 import type { Booking, CartTeeTime, PlayerState } from '../types';
@@ -378,7 +381,14 @@ export function NewBooking({
     ).slice(0, 8);
   }, [query, roster]);
 
-  const rates = CATALOG['CHECK IN'].items;
+  // Alt (Dec 23 call): the guest rate is this tee time's own price when it has one, so staff quote
+  // and book what the reservation will charge.
+  const alt = useAlt();
+  const row = alt ? state.timePrices[timeRowKey(state.currentDate, timeMin)] : undefined;
+  const rates = CATALOG['CHECK IN'].items.map((item) => {
+    const own = isPublicRate(item.n) ? rowGreenFee(row, /18/.test(item.n) ? 18 : 9) : null;
+    return own === null ? { ...item, note: '' } : { ...item, p: own, note: row?.label || 'Price for this time' };
+  });
   const is18 = /18/.test(rate?.name ?? '');
 
   const confirm = () => {
@@ -386,6 +396,8 @@ export function NewBooking({
     if (players > cap) return toast(`Only ${cap} slot${cap === 1 ? '' : 's'} open here`);
 
     const isMemberRate = /Member/.test(rate?.name ?? '');
+    const held = rate ? heldRateFee(rate, alt) : undefined;
+    const bookerIsMember = Boolean(roster.find((g) => g.phone === golfer.phone)?.memberType);
     const booking: Booking = {
       id: `new-${Date.now()}`,
       date: toDateStr(state.currentDate),
@@ -402,10 +414,11 @@ export function NewBooking({
       pay: type === 'walkin' ? 'paid' : 'open',
       price: rate?.price ?? 0,
       holes: is18 ? '18H' : '9H',
-      playerStates: Array.from({ length: players }, () => ({
+      playerStates: Array.from({ length: players }, (_, i) => ({
         paid: type === 'walkin',
         step: type === 'walkin' ? 0 : -1,
         noShow: false,
+        ...(held !== undefined && !(i === 0 && bookerIsMember) && { fee: held }),
       })),
       guests: Array.from({ length: players }, (_, i) => ({
         name: i === 0 ? golfer.name : `Guest ${i + 1}`,
@@ -544,6 +557,7 @@ export function NewBooking({
               {item.n}
               <Box component="span" sx={{ fontSize: 10, fontWeight: 500, opacity: 0.72 }}>
                 {item.p === 0 ? 'Free' : cart.money(item.p)}
+                {item.note && ` · ${item.note}`}
               </Box>
             </ButtonBase>
           ))}

@@ -5,6 +5,8 @@ import { ROUND_STEP, TRANSPORT_META, roundStepOf } from '../data/config';
 import { formatTimeLabel } from '../data/courses';
 import { findMemberByPhone } from '../data/golfers';
 import { money, moneyShort } from '../logic/cart';
+import { bookingRate } from '../logic/reservation';
+import { rateContext } from '../state/pos-store';
 import { useGolferRoster, usePos } from '../state/PosProvider';
 import type { Booking } from '../types';
 import { Icon, MemberDot, PayBadge } from '../components/primitives';
@@ -120,7 +122,7 @@ function DetailsTab({ booking: b }: { booking: Booking }) {
     ['Players', `${b.players}`],
     ['Transport', TRANSPORT_META[b.cart]?.label ?? b.cart],
     ['Phone', b.phone || '—'],
-    ['Rate', b.price ? money(b.price) : `Member · ${moneyShort(0)}`],
+    ['Rate', b.price ? money(bookingRate(b, rateContext(state))) : `Member · ${moneyShort(0)}`],
     [
       'Membership',
       member ? (

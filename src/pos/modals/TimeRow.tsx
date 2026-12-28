@@ -28,7 +28,11 @@ import {
 } from './ModalFrame';
 import { Stack } from '../components/Stack';
 import { demoNow, minutesOfDay } from '../data/bookings';
-import { rateBand } from '../logic/rates';
+import { rateBand, rowGreenFee } from '../logic/rates';
+import { timeRuns } from '../logic/sheet-moves';
+import { useAlt } from '../edition';
+import { TRANSPORT_RATES, ratesForTeeTime } from '../data/rate-catalog';
+import type { GreenFeeRate } from '../data/rate-catalog';
 
 /**
  * Time-row operations — everything reachable from the tee sheet's time gutter, plus
@@ -39,6 +43,26 @@ import { rateBand } from '../logic/rates';
  * is the important part — every one of these operations can silently destroy real
  * bookings, so each shows the damage before it's done.
  */
+
+/** Alt: the tee times picked on the sheet, in place of choosing one time or a range. */
+function PickedTimes({ times }: { times: number[] }) {
+  return (
+    <Stack direction="row" gap={0.75} data-picked-times sx={{ flexWrap: 'wrap' }}>
+      {times.map((t) => (
+        <Box
+          key={t}
+          sx={{ px: 1.5, py: 0.75, borderRadius: `${radius.xl}px`, bgcolor: md3.primaryContainer, color: md3.primary, fontSize: 12.5, fontWeight: 700 }}
+        >
+          {formatTimeLabel(t)}
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
+/** "3:12 PM" for one time, "3 times" for several. */
+const timesTitle = (timeMin: number, times?: number[]) =>
+  times && times.length > 1 ? `${times.length} times` : formatTimeLabel(timeMin);
 
 /** Row-span selector shared by the block, price, and league dialogs. */
 function RangeSelector({
@@ -120,7 +144,7 @@ function RangeSelector({
  * width, which is why blocking a row removes whatever was booked in it. The conflict
  * count makes that consequence explicit before applying.
  */
-export function BlockTime({ timeMin, editing }: { timeMin: number; editing?: boolean }) {
+export function BlockTime({ timeMin, editing, times }: { timeMin: number; editing?: boolean; times?: number[] }) {
   const { state, dispatch, toast } = usePos();
   const [name, setName] = useState(editing ? 'Course Maintenance' : '');
   const [mode, setMode] = useState<'single' | 'range'>('single');
@@ -129,7 +153,7 @@ export function BlockTime({ timeMin, editing }: { timeMin: number; editing?: boo
   const [note, setNote] = useState('');
 
   const dateStr = toDateStr(state.currentDate);
-  const targets = timeRange(timeMin, mode === 'range' ? endMin : timeMin);
+  const targets = times ?? timeRange(timeMin, mode === 'range' ? endMin : timeMin);
   const conflicts = conflictsIn(state.bookings, dateStr, courseIds, targets).filter(
     (b) => b.pay !== 'block',
   );
@@ -170,6 +194,7 @@ export function BlockTime({ timeMin, editing }: { timeMin: number; editing?: boo
 
     dispatch({ type: 'addBookings', bookings: blocks });
     dispatch({ type: 'closeModal' });
+    if (times) dispatch({ type: 'setTimeSelect', times: null });
     toast(
       `${label} · ${targets.length} slot${targets.length === 1 ? '' : 's'} blocked${toRemove.length ? ` · ${toRemove.length} booking${toRemove.length === 1 ? '' : 's'} cleared` : ''}`,
     );
@@ -188,8 +213,8 @@ export function BlockTime({ timeMin, editing }: { timeMin: number; editing?: boo
   return (
     <ModalFrame
       width={520}
-      title={editing ? 'Edit block' : 'Block this time'}
-      subtitle={`${formatTimeLabel(timeMin)} · ${state.currentDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`}
+      title={editing ? 'Edit block' : times && times.length > 1 ? 'Block these times' : 'Block this time'}
+      subtitle={`${timesTitle(timeMin, times)} · ${state.currentDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`}
       icon="block"
       iconColor="#475569"
       actions={
@@ -216,13 +241,17 @@ export function BlockTime({ timeMin, editing }: { timeMin: number; editing?: boo
       </ModalSection>
 
       <ModalSection title="When">
-        <RangeSelector
-          startMin={timeMin}
-          mode={mode}
-          endMin={endMin}
-          onModeChange={setMode}
-          onEndChange={setEndMin}
-        />
+        {times ? (
+          <PickedTimes times={times} />
+        ) : (
+          <RangeSelector
+            startMin={timeMin}
+            mode={mode}
+            endMin={endMin}
+            onModeChange={setMode}
+            onEndChange={setEndMin}
+          />
+        )}
       </ModalSection>
 
       <ModalSection title="Courses">
@@ -264,10 +293,16 @@ export function BlockTime({ timeMin, editing }: { timeMin: number; editing?: boo
 // ─── Time note ──────────────────────────────────────────────────────────────
 
 /** Annotate a time row — frost delay, lightning hold, shotgun start. */
-export function TimeNote({ timeMin }: { timeMin: number }) {
+export function TimeNote({ timeMin, times }: { timeMin: number; times?: number[] }) {
   const { state, dispatch, toast } = usePos();
-  const key = timeRowKey(state.currentDate, timeMin);
-  const existing = state.timeNotes[key];
+  // A note over several times starts blank unless they already share one.
+  const notes = (times ?? [timeMin]).map((t) => state.timeNotes[timeRowKey(state.currentDate, t)]);
+  const existing = notes.every((n) => n && n.text === notes[0]?.text) ? notes[0] : undefined;
+  const setNote = (note: { text: string; color: NoteColorKey } | null) => {
+    (times ?? [timeMin]).forEach((t) => dispatch({ type: 'setTimeNote', key: timeRowKey(state.currentDate, t), note }));
+    dispatch({ type: 'closeModal' });
+    if (times) dispatch({ type: 'setTimeSelect', times: null });
+  };
 
   const [text, setText] = useState(existing?.text ?? '');
   const [color, setColor] = useState<NoteColorKey>(existing?.color ?? 'yellow');
@@ -276,7 +311,7 @@ export function TimeNote({ timeMin }: { timeMin: number }) {
     <ModalFrame
       width={460}
       title={existing ? 'Edit note' : 'Add note'}
-      subtitle={`${formatTimeLabel(timeMin)} · ${state.currentDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`}
+      subtitle={`${timesTitle(timeMin, times)} · ${state.currentDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`}
       icon="sticky_note_2"
       iconColor="#f59e0b"
       actions={
@@ -285,8 +320,7 @@ export function TimeNote({ timeMin }: { timeMin: number }) {
             <OutlineButton
               destructive
               onClick={() => {
-                dispatch({ type: 'setTimeNote', key, note: null });
-                dispatch({ type: 'closeModal' });
+                setNote(null);
                 toast('Note removed');
               }}
             >
@@ -298,8 +332,7 @@ export function TimeNote({ timeMin }: { timeMin: number }) {
           <FilledButton
             disabled={!text.trim()}
             onClick={() => {
-              dispatch({ type: 'setTimeNote', key, note: { text: text.trim(), color } });
-              dispatch({ type: 'closeModal' });
+              setNote({ text: text.trim(), color });
               toast('Note saved');
             }}
           >
@@ -308,6 +341,11 @@ export function TimeNote({ timeMin }: { timeMin: number }) {
         </>
       }
     >
+      {times && (
+        <ModalSection title="When">
+          <PickedTimes times={times} />
+        </ModalSection>
+      )}
       <ModalSection title="Note">
         <Field
           autoFocus
@@ -367,13 +405,19 @@ export function TimeNote({ timeMin }: { timeMin: number }) {
  * separately — leaving one blank means "keep the published rate for that component"
  * rather than "free", which is why they're nullable rather than defaulting to zero.
  */
-export function TimePrice({ timeMin }: { timeMin: number }) {
+export function TimePrice({ timeMin, times }: { timeMin: number; times?: number[] }) {
   const { state, dispatch, toast } = usePos();
+  const alt = useAlt();
   const key = timeRowKey(state.currentDate, timeMin);
-  const existing = state.timePrices[key];
+  const onRow = state.timePrices[key];
+  // Alt: the partner's price isn't staff's to edit. Theirs goes over it.
+  const dynamic = onRow?.dynamic ? onRow : undefined;
+  const existing = dynamic ? undefined : onRow;
 
   const [label, setLabel] = useState(existing?.label ?? '');
   const [fee, setFee] = useState(existing?.fee != null ? String(existing.fee) : '');
+  const nine = existing && (existing.fee9 === undefined ? existing.fee : existing.fee9);
+  const [fee9, setFee9] = useState(nine != null ? String(nine) : '');
   const [walking, setWalking] = useState(existing?.walking != null ? String(existing.walking) : '');
   const [cartFee, setCartFee] = useState(existing?.cart != null ? String(existing.cart) : '');
   const [walkingCart, setWalkingCart] = useState(
@@ -385,13 +429,13 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
   const [endMin, setEndMin] = useState(existing?.rangeEnd ?? timeMin);
 
   const num = (v: string) => (v.trim() === '' ? null : Number(v));
-  const targets = timeRange(timeMin, mode === 'range' ? endMin : timeMin);
+  const targets = times ?? timeRange(timeMin, mode === 'range' ? endMin : timeMin);
 
   // Overrides on this date, so the operator can see and undo what's already set.
   const others = useMemo(() => {
     const prefix = `${state.currentDate.getFullYear()}-${state.currentDate.getMonth() + 1}-${state.currentDate.getDate()}_`;
     return Object.entries(state.timePrices)
-      .filter(([k]) => k.startsWith(prefix))
+      .filter(([k, v]) => k.startsWith(prefix) && !v.dynamic && !v.inRange)
       .map(([k, v]) => ({ key: k, startMin: Number(k.slice(prefix.length)), entry: v }))
       .sort((a, b) => a.startMin - b.startMin);
   }, [state.timePrices, state.currentDate]);
@@ -399,6 +443,7 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
   const save = () => {
     const prices = {
       fee: num(fee),
+      ...(alt && { fee9: num(fee9) }),
       walking: num(walking),
       cart: num(cartFee),
       walkingCart: num(walkingCart),
@@ -406,15 +451,31 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
     if (Object.values(prices).every((v) => v == null)) return toast('Set at least one price');
 
     const rangeEnd = targets[targets.length - 1];
-    targets.forEach((t) => {
-      dispatch({
-        type: 'setTimePrice',
-        key: timeRowKey(state.currentDate, t),
-        // Only the anchor row carries the range, so the banner renders once.
-        price: t === timeMin ? { label: label.trim() || undefined, ...prices, rangeEnd } : { ...prices },
+    if (alt) {
+      const price = { label: label.trim() || undefined, ...prices };
+      // One banner per unbroken run: 3:12 to 3:28 is one, 3:12 and 4:00 are two.
+      for (const run of timeRuns(targets)) {
+        run.forEach((t, i) =>
+          dispatch({
+            type: 'setTimePrice',
+            key: timeRowKey(state.currentDate, t),
+            price: i === 0 ? { ...price, rangeEnd: run[run.length - 1] } : { ...price, inRange: true },
+          }),
+        );
+      }
+    } else {
+      targets.forEach((t) => {
+        dispatch({
+          type: 'setTimePrice',
+          key: timeRowKey(state.currentDate, t),
+          // Only the anchor row carries the range, so the banner renders once.
+          price: t === timeMin ? { label: label.trim() || undefined, ...prices, rangeEnd } : { ...prices },
+        });
       });
-    });
+    }
     dispatch({ type: 'closeModal' });
+    if (times) dispatch({ type: 'setTimeSelect', times: null });
+    if (times && times.length > 1) return toast(`Price override · ${times.length} times`);
     toast(
       `Price override · ${formatTimeLabel(timeMin)}${rangeEnd !== timeMin ? `–${formatTimeLabel(rangeEnd)}` : ''}`,
     );
@@ -424,7 +485,7 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
     <ModalFrame
       width={520}
       title="Override price"
-      subtitle={`${formatTimeLabel(timeMin)} · ${state.currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}`}
+      subtitle={`${timesTitle(timeMin, times)} · ${state.currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}`}
       icon="sell"
       iconColor="#16a34a"
       actions={
@@ -437,6 +498,7 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
                   dispatch({ type: 'setTimePrice', key: timeRowKey(state.currentDate, t), price: null }),
                 );
                 dispatch({ type: 'closeModal' });
+                if (times) dispatch({ type: 'setTimeSelect', times: null });
                 toast('Override removed');
               }}
             >
@@ -449,17 +511,39 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
         </>
       }
     >
+      {times ? (
+        <ModalSection title="When">
+          <PickedTimes times={times} />
+        </ModalSection>
+      ) : (
+        dynamic && (
+          <Box sx={{ mb: 2 }}>
+            <Callout tone="info">
+              The dynamic price here is {cart.money(dynamic.fee ?? 0)} for 18 holes and {cart.money(dynamic.fee9 ?? 0)} for 9. Yours
+              replaces it until you remove it.
+            </Callout>
+          </Box>
+        )
+      )}
       <ModalSection title="Label" hint="Optional — appears on the banner">
         <Field value={label} onChange={setLabel} placeholder="Shoulder-season rate" autoFocus />
       </ModalSection>
 
       <ModalSection title="Prices" hint="Leave blank to keep the published rate">
         <Stack gap={1.25}>
+          {alt && (
+            <Stack direction="row" gap={1.5}>
+              <Field label="Green fee, 18 holes" prefix="$" value={fee} onChange={setFee} type="number" />
+              <Field label="Green fee, 9 holes" prefix="$" value={fee9} onChange={setFee9} type="number" />
+            </Stack>
+          )}
           <Stack direction="row" gap={1.5}>
-            <Field label="Green fee" prefix="$" value={fee} onChange={setFee} type="number" />
+            {!alt && <Field label="Green fee" prefix="$" value={fee} onChange={setFee} type="number" />}
             <Field label="Walking" prefix="$" value={walking} onChange={setWalking} type="number" />
+            {alt && <Field label="Riding cart" prefix="$" value={cartFee} onChange={setCartFee} type="number" />}
+            {alt && <Field label="Walking + cart" prefix="$" value={walkingCart} onChange={setWalkingCart} type="number" />}
           </Stack>
-          <Stack direction="row" gap={1.5}>
+          {!alt && <Stack direction="row" gap={1.5}>
             <Field label="Riding cart" prefix="$" value={cartFee} onChange={setCartFee} type="number" />
             <Field
               label="Walking + cart"
@@ -468,19 +552,21 @@ export function TimePrice({ timeMin }: { timeMin: number }) {
               onChange={setWalkingCart}
               type="number"
             />
-          </Stack>
+          </Stack>}
         </Stack>
       </ModalSection>
 
-      <ModalSection title="Applies to">
-        <RangeSelector
-          startMin={timeMin}
-          mode={mode}
-          endMin={endMin}
-          onModeChange={setMode}
-          onEndChange={setEndMin}
-        />
-      </ModalSection>
+      {!times && (
+        <ModalSection title="Applies to">
+          <RangeSelector
+            startMin={timeMin}
+            mode={mode}
+            endMin={endMin}
+            onModeChange={setMode}
+            onEndChange={setEndMin}
+          />
+        </ModalSection>
+      )}
 
       {others.length > 0 && (
         <ModalSection title={`Overrides today · ${others.length}`}>
@@ -1039,6 +1125,96 @@ export function CourseTimeSettings({ courseId }: { courseId: string }) {
           course its own schedule in a later update.
         </Callout>
       </Box>
+    </ModalFrame>
+  );
+}
+
+// ─── Prices for one tee time (Alt) ──────────────────────────────────────────
+
+/** When each band runs, as the published card names it. */
+const BAND_LABEL = { early: 'Early morning', peak: 'Peak', twilight: 'Twilight' } as const;
+
+/**
+ * Every price a caller could get at one tee time — Alt, from the Dec 23 call.
+ *
+ * Someone rings, there's a 3:12 open, and they ask what it costs. This answers without starting a
+ * booking to find out. The rates are the ones the catalog sells at this time on this day
+ * (`ratesForTeeTime`), the same list a player's fee is picked from. A price set on the row leads,
+ * under its own label, because that is where a price that changes by the minute would show.
+ */
+export function TimeRates({ timeMin }: { timeMin: number }) {
+  const { state, dispatch } = usePos();
+  const band = rateBand(timeMin);
+  const set = state.timePrices[timeRowKey(state.currentDate, timeMin)];
+
+  const priceSet = (holes: 9 | 18) => {
+    const fee = rowGreenFee(set, holes);
+    return fee == null ? '—' : cart.money(fee);
+  };
+
+  const by18 = ratesForTeeTime(band, state.currentDate, 18);
+  const by9 = ratesForTeeTime(band, state.currentDate, 9);
+  const sold = new Map<string, GreenFeeRate>([...by18, ...by9].map((r) => [r.id, r]));
+  const has = (list: GreenFeeRate[], id: string) => list.some((r) => r.id === id);
+  // The public price first, since most callers are asking for it; memberships that pay nothing last.
+  const rank = (r: GreenFeeRate) => (r.rack ? 0 : r.p18 > 0 || r.p9 > 0 ? 1 : 2);
+  const rows = [...sold.values()].sort((a, b) => rank(a) - rank(b));
+
+  const cell = { width: 84, textAlign: 'right', fontSize: 13, fontWeight: 700 } as const;
+  const line = { px: 1.75, py: 1, borderBottom: `1px solid ${md3.surfaceContainer}`, '&:last-of-type': { borderBottom: 'none' } } as const;
+
+  return (
+    <ModalFrame
+      width={520}
+      title={`Prices at ${formatTimeLabel(timeMin)}`}
+      subtitle={`${state.currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} · ${BAND_LABEL[band]}`}
+      icon="sell"
+      iconColor="#16a34a"
+      actions={
+        <>
+          <OutlineButton onClick={() => dispatch({ type: 'openModal', modal: { kind: 'timePrice', timeMin } })}>
+            Override price
+          </OutlineButton>
+          <FilledButton onClick={() => dispatch({ type: 'closeModal' })}>Close</FilledButton>
+        </>
+      }
+    >
+      <Box data-time-rates sx={{ border: `1.5px solid ${md3.outlineVariant}`, borderRadius: `${radius.md}px`, overflow: 'hidden' }}>
+        <Stack direction="row" sx={{ px: 1.75, py: 1, bgcolor: md3.surfaceContainer, borderBottom: `1px solid ${md3.outlineVariant}` }}>
+          <SectionLabel sx={{ flex: 1 }}>Rate</SectionLabel>
+          <SectionLabel sx={{ width: 84, justifyContent: 'flex-end' }}>18 holes</SectionLabel>
+          <SectionLabel sx={{ width: 84, justifyContent: 'flex-end' }}>9 holes</SectionLabel>
+        </Stack>
+        {set && (set.fee != null || set.fee9 != null) && (
+          <Stack direction="row" alignItems="center" data-time-rate="set" sx={{ ...line, bgcolor: '#f0fdf4' }}>
+            <Typography sx={{ flex: 1, fontSize: 13, fontWeight: 800 }}>{set.label || 'Price set for this time'}</Typography>
+            <Typography sx={cell}>{priceSet(18)}</Typography>
+            <Typography sx={cell}>{priceSet(9)}</Typography>
+          </Stack>
+        )}
+        {rows.map((r) => (
+          <Stack key={r.id} direction="row" alignItems="center" data-time-rate={r.id} sx={line}>
+            <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: r.rack ? 800 : 600 }}>
+              {r.name}
+              {r.rack && (
+                <Box component="span" sx={{ ml: 0.75, fontSize: 11, fontWeight: 600, color: md3.onSurfaceVariant }}>
+                  {set ? 'Usual public rate' : 'Public rate'}
+                </Box>
+              )}
+            </Typography>
+            <Typography sx={cell}>{has(by18, r.id) ? cart.money(r.p18) : '—'}</Typography>
+            <Typography sx={cell}>{has(by9, r.id) ? cart.money(r.p9) : '—'}</Typography>
+          </Stack>
+        ))}
+      </Box>
+
+      <Typography sx={{ mt: 1.5, fontSize: 12.5, color: md3.onSurfaceVariant }}>
+        Per player, before tax. Add{' '}
+        {TRANSPORT_RATES.filter((t) => t.default)
+          .map((t) => `${t.name.toLowerCase()} ${cart.money(t.price)}`)
+          .join(', ')}
+        .
+      </Typography>
     </ModalFrame>
   );
 }

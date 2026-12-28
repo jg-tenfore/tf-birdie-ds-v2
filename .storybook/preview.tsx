@@ -231,7 +231,7 @@ const preview: Preview = {
           'Prototypes',
           [
             'Alt',
-            ['Version log', 'Flows', ['Overview', 'Golf at the counter', 'Register sales', 'Credits and accounts', 'Food and drink on the handheld', '*'], 'Reservation slide-over', '27-hole tee sheet', 'Register categories', '*'],
+            ['Version log', 'Flows', ['Overview', 'Golf at the counter', 'Register sales', 'Credits and accounts', 'Food and drink on the handheld', '*'], 'Moving reservations', 'Selecting several times', 'Prices at a tee time', 'Reservation slide-over', '27-hole tee sheet', 'Register categories', '*'],
             'Tablet',
             [
               'Screen index',
@@ -362,6 +362,8 @@ const preview: Preview = {
           ],
           'Reviews',
           [
+            'Dec 28 – Feedback from the Dec 23 call',
+            ['Summary', 'Topic by topic', 'Selecting several times', '*'],
             'Dec 18 – Everything in Alt',
             ['Summary', 'Before and after', 'Decision log', '*'],
             'Dec 15 – Feedback from the Dec 11 catchup',

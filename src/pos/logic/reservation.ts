@@ -1,8 +1,8 @@
-import type { Booking, BookingGuest, Course, Golfer, PlayerState, Transport } from '../types';
+import type { Booking, BookingGuest, Course, Golfer, PlayerState, TimeRowPrice, Transport } from '../types';
 import { ROUND_STEP } from '../data/config';
 import { largestFit } from './bookings';
 import { openRuns } from './openings';
-import { bookingRateClass, rateBand, rateCardFee, seatRateClass } from './rates';
+import { MEMBER_RATE, bookingRateClass, bookingRowKey, rateBand, rateCardFee, rowGreenFee, seatRateClass } from './rates';
 import type { RateContext } from './rates';
 import {
   seatCanSwitchHoles,
@@ -42,7 +42,15 @@ export const playerHoles = (b: Booking, i: number): 9 | 18 => b.playerStates[i]?
  * and the customer roster; pass `rateContext(state)` wherever state is to hand.
  */
 export const playerFee = (b: Booking, i: number, rates?: RateContext): number =>
-  b.playerStates[i]?.fee ?? chosenRateFee(b, i) ?? holesFee(b, i, playerHoles(b, i), rates);
+  b.playerStates[i]?.fee ?? paidFee(b, i) ?? chosenRateFee(b, i, rates) ?? holesFee(b, i, playerHoles(b, i), rates);
+
+/** Alt: what a paid seat was charged, kept when its row's price changed afterwards. */
+const paidFee = (b: Booking, i: number): number | undefined =>
+  b.playerStates[i]?.paid ? b.playerStates[i].paidFee : undefined;
+
+/** Alt: the row's price, for the rate picker and the rates chosen from it. */
+export const rowPriceFor = (b: Booking, rates?: RateContext): { rowPrice?: TimeRowPrice } =>
+  rates?.rowPriceWins ? { rowPrice: rates.timePrices?.[bookingRowKey(b)] } : {};
 
 /**
  * The catalog's price for a seat whose rate someone picked, or `undefined`.
@@ -51,9 +59,29 @@ export const playerFee = (b: Booking, i: number, rates?: RateContext): number =>
  * keeps the booking's own rate, which is what stops two hundred authored bookings repricing
  * themselves the moment the catalog exists.
  */
-function chosenRateFee(b: Booking, i: number): number | undefined {
+function chosenRateFee(b: Booking, i: number, rates?: RateContext): number | undefined {
   if (!seatRateIsChosen(b, i)) return undefined;
-  return seatCatalogFee(b, i) ?? undefined;
+  return seatCatalogFee(b, i, rowPriceFor(b, rates)) ?? undefined;
+}
+
+/**
+ * What the row's price is called, when that price is what seat `i` pays (Alt) — else `null`.
+ * The player's row prints it, so $45 reads as the dynamic price and not as a $26 rate.
+ */
+export function seatRowPriceLabel(b: Booking, i: number, rates: RateContext): string | null {
+  const row = rates.timePrices?.[bookingRowKey(b)];
+  if (!rates.rowPriceWins || !row || b.price === 0 || b.playerStates[i]?.fee != null || paidFee(b, i) != null || seatRateIsChosen(b, i)) return null;
+  if (seatRateClass(b, i, rates) === MEMBER_RATE || rowGreenFee(row, playerHoles(b, i)) == null) return null;
+  return row.label || 'Price for this time';
+}
+
+/**
+ * Alt: the rate the reservation is on now, for the screens that print one rate per player. Its
+ * row's price when that is what an unpaid public player pays, else the price it was booked at.
+ */
+export function bookingRate(b: Booking, rates: RateContext): number {
+  const open = b.playerStates.findIndex((_, i) => seatRowPriceLabel(b, i, rates) !== null);
+  return open < 0 ? b.price : playerFee(b, open, rates);
 }
 
 /** This player's transport. */
@@ -174,6 +202,10 @@ export function holesFee(b: Booking, i: number, holes: 9 | 18, rates?: RateConte
   if (b.price === 0 && b.status !== 'member') return 0;
   const band = rateBand(b.timeMin);
   const cls = seatRateClass(b, i, rates, band);
+  if (rates?.rowPriceWins && cls !== MEMBER_RATE) {
+    const row = rowGreenFee(rates.timePrices?.[bookingRowKey(b)], holes);
+    if (row != null) return row;
+  }
   if (cls === bookingRateClass(b, band) && holes === bookingHoles(b)) return b.price;
   return rateCardFee(b, holes, rates, cls);
 }

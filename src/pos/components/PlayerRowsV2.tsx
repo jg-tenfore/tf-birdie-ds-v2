@@ -15,6 +15,8 @@ import {
   removePlayer,
   resetPlayerFee,
   resizeParty,
+  rowPriceFor,
+  seatRowPriceLabel,
   setGroupTransport,
   setPlayerFee,
   setPlayerHoles,
@@ -206,7 +208,10 @@ function PlayerRowV2({
   const accent = playerAccents[i % playerAccents.length];
   const holes = playerHoles(b, i);
   const fee = playerFee(b, i, rates);
-  const ctx = { catalog: state.weston.rateCatalog, customers: state.customerEdits };
+  const seat = b.playerStates[i];
+  // Alt: a fee of the player's own isn't the row's price, so it doesn't take the row's name.
+  const onRow = seat?.fee == null && !(seat?.paid && seat.paidFee != null);
+  const ctx = { catalog: state.weston.rateCatalog, customers: state.customerEdits, ...(onRow && rowPriceFor(b, rates)) };
   const sp = seatPrice(b, i, fee, ctx);
   const record = seatRecord(b, i, state.customerEdits);
   const course = state.courses.find((c) => c.id === b.course);
@@ -312,7 +317,7 @@ function PlayerRowV2({
           </Box>
           <Box data-rate-lines sx={{ flex: 1, minWidth: 0, pl: 0.5, fontSize: 12.5, lineHeight: 1.35, color: md3.onSurfaceVariant }}>
             {/* The rate's name can be long; it gives way, the amount never does. */}
-            <RateLine name={sp.rate?.name ?? 'Green fee'} amount={sp.greenFee} note={sp.reason && (sp.usesPunch || sp.discount > 0) ? sp.reason : null} />
+            <RateLine name={seatRowPriceLabel(b, i, rates) ?? sp.rate?.name ?? 'Green fee'} amount={sp.greenFee} note={sp.reason && (sp.usesPunch || sp.discount > 0) ? sp.reason : null} />
             <RateLine name={sp.transport.name} amount={sp.transportFee} />
           </Box>
           <Typography data-seat-total sx={{ fontSize: 15.5, fontWeight: 800, minWidth: 68, textAlign: 'right' }}>

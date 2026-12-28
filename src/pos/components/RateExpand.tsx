@@ -18,6 +18,7 @@ import {
   playerFee,
   playerHoles,
   resetPlayerRate,
+  rowPriceFor,
   setGroupRate,
   setPlayerRate,
   setPlayerTransportRate,
@@ -78,7 +79,7 @@ export function RateExpand({
 }) {
   const { state, dispatch } = usePos();
   const rates = rateContext(state);
-  const ctx = { catalog: state.weston.rateCatalog };
+  const ctx = { catalog: state.weston.rateCatalog, ...rowPriceFor(b, rates) };
   const patch = (x: Partial<Booking>) => dispatch({ type: 'patchBooking', bookingId: b.id, patch: x });
 
   // The whole party, as it was when this opened — `useRef` so it is captured once on mount and
